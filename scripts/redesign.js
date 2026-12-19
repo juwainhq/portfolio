@@ -21,27 +21,27 @@
       url: "https://www.instagram.com/ju.wa1nn/",
       // One entry per post. `href` optional — falls back to the profile.
       posts: [
-        { src: "/portfolio/images/gallery/ig-1.webp", alt: "Always The Best — poster artwork", href: "" },
-        { src: "/portfolio/images/gallery/ig-2.webp", alt: "3607 — night runners poster", href: "" },
-        { src: "/portfolio/images/gallery/ig-3.webp", alt: "This Is It — teal Nissan artwork", href: "" },
-        { src: "/portfolio/images/gallery/ig-4.webp", alt: "Chest Pain — cover artwork", href: "" },
-        { src: "/portfolio/images/gallery/ig-5.webp", alt: "Pixelated Kisses — a million miles away", href: "" },
-        { src: "/portfolio/images/gallery/ig-6.webp", alt: "Black Nissan GT-R garage poster", href: "" },
+        { src: "images/gallery/ig-1.webp", alt: "Always The Best — poster artwork", href: "" },
+        { src: "images/gallery/ig-2.webp", alt: "3607 — night runners poster", href: "" },
+        { src: "images/gallery/ig-3.webp", alt: "This Is It — teal Nissan artwork", href: "" },
+        { src: "images/gallery/ig-4.webp", alt: "Chest Pain — cover artwork", href: "" },
+        { src: "images/gallery/ig-5.webp", alt: "Pixelated Kisses — a million miles away", href: "" },
+        { src: "images/gallery/ig-6.webp", alt: "Black Nissan GT-R garage poster", href: "" },
       ],
     },
 
     gallery: [
-      { src: "/portfolio/images/gallery/g-1.webp", alt: "Always The Best poster featuring silver sports cars", caption: "Always The Best — Poster Series", w: 900, h: 1125 },
-      { src: "/portfolio/images/gallery/g-2.webp", alt: "3607 night runners poster with white sports car", caption: "3607 — Night Runners", w: 900, h: 1125 },
-      { src: "/portfolio/images/gallery/g-3.webp", alt: "Teal Nissan artwork titled This Is It", caption: "This Is It — Nissan", w: 900, h: 900 },
-      { src: "/portfolio/images/gallery/g-4.webp", alt: "Chest Pain album cover artwork", caption: "Chest Pain — Cover Art", w: 900, h: 1260 },
-      { src: "/portfolio/images/gallery/g-5.webp", alt: "Pixelated Kisses poster in red and black", caption: "Pixelated Kisses", w: 900, h: 1066 },
-      { src: "/portfolio/images/gallery/g-6.webp", alt: "Black Nissan GT-R garage poster", caption: "Nissan GT-R — Poster Art", w: 900, h: 1125 },
+      { src: "images/gallery/g-1.webp", alt: "Always The Best poster featuring silver sports cars", caption: "Always The Best — Poster Series", w: 900, h: 1125 },
+      { src: "images/gallery/g-2.webp", alt: "3607 night runners poster with white sports car", caption: "3607 — Night Runners", w: 900, h: 1125 },
+      { src: "images/gallery/g-3.webp", alt: "Teal Nissan artwork titled This Is It", caption: "This Is It — Nissan", w: 900, h: 900 },
+      { src: "images/gallery/g-4.webp", alt: "Chest Pain album cover artwork", caption: "Chest Pain — Cover Art", w: 900, h: 1260 },
+      { src: "images/gallery/g-5.webp", alt: "Pixelated Kisses poster in red and black", caption: "Pixelated Kisses", w: 900, h: 1066 },
+      { src: "images/gallery/g-6.webp", alt: "Black Nissan GT-R garage poster", caption: "Nissan GT-R — Poster Art", w: 900, h: 1125 },
     ],
 
     // DRAFT copy — replace with your own details when ready.
     about: {
-      portrait: "/portfolio/images/gallery/portrait.webp",
+      portrait: "images/gallery/portrait.webp",
       portraitAlt: "Portrait of Juwain Haque",
       caption: "Juwain Haque — Dhaka, Bangladesh",
       paragraphs: [
