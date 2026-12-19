@@ -729,6 +729,83 @@ header nav a:focus-visible::after {
 }
 
 /* ==========================================================================
+   Site-wide accents — applied on every page that loads this stylesheet.
+   Targets the compiled markup of the original site (tracked labels,
+   hairlines, status dots, hover reveals) so the whole experience shares
+   the Soft Indigo → Warm Coral accent language without altering the
+   minimal monochrome base.
+   ========================================================================== */
+
+/* Section labels, hero status and CTA captions: tracked + medium weight */
+[class*="tracking-[0.3em]"][class*="font-medium"] {
+  background: var(--rj-grad-text);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+}
+
+/* Status dots: emerald → brand gradient */
+.bg-emerald-500 {
+  background-color: transparent;
+  background-image: var(--rj-grad);
+}
+
+/* Decorative hairlines (hero rules, meta dividers, CTA underlines) */
+[class*="h-px"][class*="bg-foreground"]:not([class*="w-full"]) {
+  background-color: transparent;
+  background-image: var(--rj-grad);
+}
+
+/* Page-load progress bar */
+.route-progress {
+  background: var(--rj-grad);
+}
+
+/* Contact form focus state */
+input:focus,
+textarea:focus {
+  border-image: var(--rj-grad) 1;
+}
+
+/* Contact headline accent — second line only (keeps the pop restrained) */
+#contact h2 + h2 {
+  background: var(--rj-grad-text);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+}
+
+/* Work archive: gradient arrow on "View All Works →" */
+#work h2 span:last-child {
+  background: var(--rj-grad-text);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+}
+
+/* Hover reveals: service numbers, "View" affordances, list indices
+   (paragraphs stay neutral — gradient body copy would be overwhelming) */
+.group:hover [class*="group-hover:text-foreground"]:not(p) {
+  background: var(--rj-grad-text);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+}
+
+/* Highlight-row arrows fading in on hover */
+[class*="group-hover:opacity-100"] {
+  background: var(--rj-grad-text);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+}
+
+/* ==========================================================================
    Motion preferences
    ========================================================================== */
 

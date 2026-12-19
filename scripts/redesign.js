@@ -337,6 +337,13 @@
         a.textContent = CONFIG.instagram.handle;
       }
     }
+    // Gradient hover for contact e-mail links too
+    var mails = document.querySelectorAll('a[href^="mailto"]');
+    for (var j = 0; j < mails.length; j++) {
+      if (!mails[j].hasAttribute("data-rj-grad")) {
+        mails[j].setAttribute("data-rj-grad", "");
+      }
+    }
   }
 
   /* ======================= LIGHTBOX ======================================= */
