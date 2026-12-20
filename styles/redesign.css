@@ -1307,7 +1307,8 @@ html.light [data-project-page] {
 
 /* ---------- availability CTA ---------- */
 .rj-avail {
-  padding-block: clamp(3.5rem, 7vw, 6.5rem);
+  padding-top: clamp(3.5rem, 7vw, 6.5rem);
+  padding-bottom: 0;
 }
 .rj-avail__box {
   display: flex;

@@ -716,26 +716,64 @@
       'header nav a[href^="#"], [data-rj-menu] nav a[href^="#"]'
     );
     for (var i = 0; i < links.length; i++) {
-      links[i].classList.toggle("rj-active", links[i].getAttribute("href") === id);
+      links[i].classList.toggle("rj-active", !!id && links[i].getAttribute("href") === id);
     }
   }
+
+  // Sections with no nav entry of their own: which (if any) nav item should
+  // read as active while they're in view.
+  var SPY_ALIAS = { instagram: "#photos" };
 
   function initScrollSpy() {
     if (!("IntersectionObserver" in window)) return;
     if (!spyArmed) {
       var sections = [];
       var seen = {};
-      var anchors = document.querySelectorAll('header nav a[href^="#"]');
-      for (var i = 0; i < anchors.length; i++) {
-        var href = anchors[i].getAttribute("href");
-        if (!href || href === "#" || seen[href]) continue;
-        seen[href] = true;
-        var sec = document.querySelector(href);
-        if (sec) sections.push(sec);
+      var nodes = document.querySelectorAll("main section[id]");
+      for (var i = 0; i < nodes.length; i++) {
+        if (!seen[nodes[i].id]) {
+          seen[nodes[i].id] = true;
+          sections.push(nodes[i]);
+        }
       }
       if (!sections.length) return;
       spyArmed = true;
       var visible = [];
+      var apply = function () {
+        if (!visible.length) {
+          // Inside a section that has no nav link (stats, journey, beyond,
+          // watchlist, availability) — clear the underline instead of keeping
+          // a stale one from a section far above.
+          spyCurrentId = null;
+          applySpyActive(null);
+          return;
+        }
+        // The section containing the observation band's center wins (stable at
+        // boundaries); otherwise the earliest in document order.
+        var y = window.innerHeight * 0.425;
+        var current = null;
+        for (var v = 0; v < visible.length; v++) {
+          var r = visible[v].getBoundingClientRect();
+          if (r.top <= y && r.bottom >= y) {
+            if (!current || sections.indexOf(visible[v]) < sections.indexOf(current)) {
+              current = visible[v];
+            }
+          }
+        }
+        if (!current) {
+          current = visible[0];
+          for (var w = 1; w < visible.length; w++) {
+            if (sections.indexOf(visible[w]) < sections.indexOf(current)) current = visible[w];
+          }
+        }
+        var id = "#" + current.id;
+        if (SPY_ALIAS[current.id]) id = SPY_ALIAS[current.id];
+        var navHrefs = {};
+        var navLinks = document.querySelectorAll('header nav a[href^="#"]');
+        for (var n = 0; n < navLinks.length; n++) navHrefs[navLinks[n].getAttribute("href")] = 1;
+        spyCurrentId = navHrefs[id] ? id : null;
+        applySpyActive(spyCurrentId);
+      };
       var obs = new IntersectionObserver(
         function (entries) {
           for (var j = 0; j < entries.length; j++) {
@@ -743,9 +781,7 @@
             if (entries[j].isIntersecting && idx === -1) visible.push(entries[j].target);
             if (!entries[j].isIntersecting && idx !== -1) visible.splice(idx, 1);
           }
-          if (!visible.length) return; // between sections: keep last state
-          spyCurrentId = "#" + visible[0].id;
-          applySpyActive(spyCurrentId);
+          apply();
         },
         { rootMargin: "-40% 0px -55% 0px", threshold: 0 }
       );
@@ -753,6 +789,21 @@
     }
     // Nav links can be re-created by config re-renders — re-apply state.
     if (spyCurrentId) applySpyActive(spyCurrentId);
+  }
+
+  // The nav shipped with two "Work" links (section + page). Show the section
+  // link where a #work section exists, the page link everywhere else —
+  // five items, never a duplicate.
+  function syncNavWorkLinks() {
+    var hasSection = !!document.getElementById("work");
+    var showSel = hasSection ? 'a[href="#work"]' : 'a[href="/portfolio/work"]';
+    var hideSel = hasSection ? 'a[href="/portfolio/work"]' : 'a[href="#work"]';
+    var links = document.querySelectorAll("header nav a, [data-rj-menu] nav a");
+    for (var i = 0; i < links.length; i++) {
+      var a = links[i];
+      if (a.matches(showSel)) a.style.display = "";
+      else if (a.matches(hideSel)) a.style.display = "none";
+    }
   }
 
   /* ======================= ENGAGEMENT =================================== */
@@ -1186,6 +1237,7 @@
     ensureFooterYear();
     ensureThemeColor();
     ensureBackToTop();
+    syncNavWorkLinks();
     wireGallery();
     observeReveals();
     initScrollSpy();
