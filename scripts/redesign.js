@@ -486,6 +486,202 @@
     }
   }
 
+  /* ======================= POLISH ======================================= */
+
+  var clockTimer = null;
+  var spyArmed = false;
+  var spyCurrentId = null;
+  var bttWired = false;
+  var bttState = { btn: null };
+  var themeMetaWired = false;
+
+  function ensureMarquee() {
+    // Home/preview only — the strip sits between hero and About.
+    var about = document.getElementById("about");
+    if (!about || document.querySelector(".rj-marquee")) return;
+    var items = [
+      "Juwain Haque",
+      "Graphic Design",
+      "Brand Strategy",
+      "Business Consulting",
+      "Creative Direction",
+      "Dhaka · Working Worldwide",
+    ];
+    var group = document.createElement("div");
+    group.className = "rj-marquee__group";
+    for (var i = 0; i < items.length; i++) {
+      if (i > 0) {
+        var dot = document.createElement("span");
+        dot.className = "rj-marquee__dot";
+        dot.setAttribute("aria-hidden", "true");
+        group.appendChild(dot);
+      }
+      var s = document.createElement("span");
+      s.className = "rj-marquee__item";
+      s.textContent = items[i];
+      group.appendChild(s);
+    }
+    var track = document.createElement("div");
+    track.className = "rj-marquee__track";
+    track.appendChild(group);
+    track.appendChild(group.cloneNode(true));
+    var wrap = document.createElement("div");
+    wrap.className = "rj-marquee";
+    wrap.setAttribute("aria-hidden", "true");
+    wrap.appendChild(track);
+    about.parentNode.insertBefore(wrap, about);
+  }
+
+  function tickClock() {
+    var el = document.getElementById("rj-clock");
+    if (!el) return;
+    try {
+      var time = new Intl.DateTimeFormat("en-US", {
+        hour: "numeric",
+        minute: "2-digit",
+        timeZone: "Asia/Dhaka",
+      }).format(new Date());
+      el.textContent = "Dhaka · " + time;
+    } catch (e) {
+      el.textContent = "";
+    }
+  }
+
+  function ensureClock() {
+    if (document.getElementById("rj-clock")) return;
+    var spans = document.querySelectorAll("span");
+    var anchor = null;
+    for (var i = 0; i < spans.length; i++) {
+      if (/^Est\.\s*\d{4}$/.test((spans[i].textContent || "").trim())) {
+        anchor = spans[i];
+        break;
+      }
+    }
+    if (!anchor || !anchor.parentNode) return;
+    var c = document.createElement("span");
+    c.id = "rj-clock";
+    c.className = anchor.className;
+    c.setAttribute("aria-hidden", "true");
+    anchor.parentNode.insertBefore(c, anchor.nextSibling);
+    tickClock();
+    if (!clockTimer) clockTimer = setInterval(tickClock, 20000);
+  }
+
+  function ensureFooterYear() {
+    var f = document.querySelector("footer");
+    if (!f) return;
+    var year = String(new Date().getFullYear());
+    var walker = document.createTreeWalker(f, NodeFilter.SHOW_TEXT);
+    var n;
+    while ((n = walker.nextNode())) {
+      if (/©\s*20\d{2}/.test(n.nodeValue)) {
+        n.nodeValue = n.nodeValue.replace(/©\s*20\d{2}/, "© " + year);
+      }
+    }
+  }
+
+  function ensureThemeColor() {
+    var meta = document.querySelector('meta[name="theme-color"]');
+    if (!meta) {
+      meta = document.createElement("meta");
+      meta.setAttribute("name", "theme-color");
+      document.head.appendChild(meta);
+    }
+    var sync = function () {
+      meta.setAttribute(
+        "content",
+        document.documentElement.classList.contains("light") ? "#f4f2fe" : "#141436"
+      );
+    };
+    sync();
+    if (!themeMetaWired) {
+      themeMetaWired = true;
+      if ("MutationObserver" in window) {
+        new MutationObserver(sync).observe(document.documentElement, {
+          attributes: true,
+          attributeFilter: ["class"],
+        });
+      }
+    }
+  }
+
+  function ensureBackToTop() {
+    var btn = document.querySelector(".rj-btt");
+    if (!btn) {
+      btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "rj-btt";
+      btn.setAttribute("aria-label", "Back to top");
+      btn.innerHTML =
+        '<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m18 15-6-6-6 6"/></svg>';
+      document.body.appendChild(btn);
+    }
+    bttState.btn = btn;
+    if (!bttWired) {
+      bttWired = true;
+      window.addEventListener(
+        "scroll",
+        function () {
+          if (bttState.btn) {
+            bttState.btn.classList.toggle("is-visible", window.scrollY > 800);
+          }
+        },
+        { passive: true }
+      );
+      document.addEventListener("click", function (e) {
+        var t = e.target;
+        if (t && t.closest && t.closest(".rj-btt")) {
+          var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+          window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
+        }
+      });
+    }
+  }
+
+  function applySpyActive(id) {
+    var links = document.querySelectorAll(
+      'header nav a[href^="#"], [data-rj-menu] nav a[href^="#"]'
+    );
+    for (var i = 0; i < links.length; i++) {
+      links[i].classList.toggle("rj-active", links[i].getAttribute("href") === id);
+    }
+  }
+
+  function initScrollSpy() {
+    if (!("IntersectionObserver" in window)) return;
+    if (!spyArmed) {
+      var sections = [];
+      var seen = {};
+      var anchors = document.querySelectorAll('header nav a[href^="#"]');
+      for (var i = 0; i < anchors.length; i++) {
+        var href = anchors[i].getAttribute("href");
+        if (!href || href === "#" || seen[href]) continue;
+        seen[href] = true;
+        var sec = document.querySelector(href);
+        if (sec) sections.push(sec);
+      }
+      if (!sections.length) return;
+      spyArmed = true;
+      var visible = [];
+      var obs = new IntersectionObserver(
+        function (entries) {
+          for (var j = 0; j < entries.length; j++) {
+            var idx = visible.indexOf(entries[j].target);
+            if (entries[j].isIntersecting && idx === -1) visible.push(entries[j].target);
+            if (!entries[j].isIntersecting && idx !== -1) visible.splice(idx, 1);
+          }
+          if (!visible.length) return; // between sections: keep last state
+          spyCurrentId = "#" + visible[0].id;
+          applySpyActive(spyCurrentId);
+        },
+        { rootMargin: "-40% 0px -55% 0px", threshold: 0 }
+      );
+      for (var k = 0; k < sections.length; k++) obs.observe(sections[k]);
+    }
+    // Nav links can be re-created by config re-renders — re-apply state.
+    if (spyCurrentId) applySpyActive(spyCurrentId);
+  }
+
   /* ======================= INIT =========================================== */
 
   var initTimer = null;
@@ -496,8 +692,14 @@
     ensureFeed();
     ensureNav();
     ensureSocials();
+    ensureMarquee();
+    ensureClock();
+    ensureFooterYear();
+    ensureThemeColor();
+    ensureBackToTop();
     wireGallery();
     observeReveals();
+    initScrollSpy();
     // Navigated away from home? close any open viewer.
     if (lb && lb.classList.contains("is-open") && !document.getElementById("photos")) {
       closeLightbox();
