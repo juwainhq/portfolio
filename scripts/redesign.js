@@ -492,7 +492,9 @@
       if (PLACEHOLDER_IG.test(href)) {
         a.setAttribute("href", CONFIG.instagram.url);
       }
-      if (!a.hasAttribute("data-rj-grad")) {
+      /* CTA links (display text + gradient arrow) keep their label white on
+         hover — only plain social text links get the gradient-text flourish. */
+      if (!a.querySelector(".rj-cta-arrow") && !a.hasAttribute("data-rj-grad")) {
         a.setAttribute("data-rj-grad", "");
       }
       if (a.textContent.trim() === "@juwainhaque") {

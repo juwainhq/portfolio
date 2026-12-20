@@ -188,6 +188,13 @@ a[data-rj-grad] {
   color: transparent;
   -webkit-text-fill-color: transparent;
 }
+/* arrow CTAs (e.g. Follow on Instagram →) never gradient-clip their label —
+   white text + gradient arrow stays the rule even on hover */
+a.rj-follow[data-rj-grad]:hover {
+  background: none;
+  color: hsl(var(--foreground));
+  -webkit-text-fill-color: hsl(var(--foreground));
+}
 /* keep any icon inside a gradient link solid (stroke=currentColor
    would otherwise inherit the transparent hover color) */
 a[data-rj-grad]:hover svg {
