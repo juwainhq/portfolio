@@ -1331,6 +1331,23 @@
     // shared display scale (#work h2 rule).
   }
 
+  function tagHeroCtas() {
+    // Hero CTA links are React-owned; tag them structurally so the unified
+    // display-CTA styles apply (and re-apply after config re-renders).
+    var about = document.getElementById("about");
+    if (!about) return;
+    var el = about.previousElementSibling;
+    while (el && el.tagName !== "SECTION") el = el.previousElementSibling;
+    if (!el) return;
+    var links = el.querySelectorAll("a.group");
+    for (var i = 0; i < links.length; i++) {
+      var a = links[i];
+      if (a.querySelector("span.h-px") || a.querySelector("svg")) {
+        a.classList.add("rj-hero-cta");
+      }
+    }
+  }
+
   function initHeaderState() {
     var hdr = document.querySelector("header");
     if (!hdr || hdr.getAttribute("data-rj-hdr")) return;
@@ -1351,6 +1368,7 @@
     applyRjConfig();
     orderSections();
     ensureSectionHeadings();
+    tagHeroCtas();
     initHeaderState();
     ensureAbout();
     ensureFeed();

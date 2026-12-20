@@ -1338,11 +1338,13 @@ html.light [data-project-page] {
 }
 .rj-avail__line {
   margin: 0;
-  font-size: clamp(1.7rem, 4vw, 3rem);
-  font-weight: 400;
-  letter-spacing: -0.02em;
-  line-height: 1.1;
-  color: hsl(var(--foreground));
+  font-family: inherit;
+  font-size: clamp(10px, 1vw, 11px);
+  font-weight: 500;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  line-height: 1.4;
+  color: hsl(var(--muted-foreground));
 }
 /* CTAs share the original "View All Works" anatomy: display type + arrow,
    no pill, no border — the arrow carries the accent gradient. */
@@ -1363,7 +1365,7 @@ html.light [data-project-page] {
   border-radius: 0;
   background: none;
   font-family: var(--font-space), system-ui, sans-serif;
-  font-size: clamp(1.5rem, 3vw, 2.6rem);
+  font-size: clamp(1.8rem, 3.8vw, 3.4rem);
   font-weight: 500;
   line-height: 0.95;
   letter-spacing: -0.02em;
@@ -1438,18 +1440,29 @@ html.light [data-project-page] {
 }
 .rj-pager__all {
   justify-self: start;
-  padding: 0.7rem 1.5rem;
-  border: 1px solid hsl(var(--foreground) / 0.25);
-  border-radius: 999px;
-  font-size: 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3em;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  font-family: var(--font-space), system-ui, sans-serif;
+  font-size: clamp(1.05rem, 1.4vw, 1.3rem);
   font-weight: 500;
-  letter-spacing: 0.25em;
+  letter-spacing: -0.01em;
   text-transform: uppercase;
   color: hsl(var(--foreground));
   text-decoration: none;
-  transition:
-    opacity 0.3s ease,
-    border-color 0.3s ease;
+  transition: transform 0.35s var(--rj-ease);
+}
+.rj-pager__all::after {
+  content: "\2192";
+  background: var(--rj-grad);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  transition: transform 0.5s var(--rj-ease);
 }
 @media (min-width: 768px) {
   .rj-pager__all {
@@ -1457,8 +1470,10 @@ html.light [data-project-page] {
   }
 }
 .rj-pager__all:hover {
-  opacity: 0.6;
-  border-color: hsl(var(--foreground) / 0.55);
+  transform: translateX(6px);
+}
+.rj-pager__all:hover::after {
+  transform: translate(4px, -4px);
 }
 
 /* Reduced motion for the engagement layer */
@@ -1748,4 +1763,88 @@ header {
 header.rj-scrolled {
   background-color: hsl(var(--background) / 0.93);
   border-bottom-color: hsl(var(--foreground) / 0.09);
+}
+
+
+/* ===================== UNIFIED CTA LANGUAGE ============================== */
+/* Every text button speaks the "View All Works" dialect: Space Grotesk
+   display type, uppercase, tight tracking, accent-gradient arrow; hover
+   slides the row and kicks the arrow up-right. */
+
+.rj-hero-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55em;
+  transition: transform 0.4s var(--rj-ease), opacity 0.3s ease;
+}
+.rj-hero-cta > span:first-child {
+  font-family: var(--font-space), system-ui, sans-serif;
+  font-size: clamp(1rem, 1.3vw, 1.2rem);
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  text-transform: uppercase;
+}
+.rj-hero-cta span.h-px,
+.rj-hero-cta svg {
+  display: none;
+}
+.rj-hero-cta::after {
+  content: "\2192";
+  display: inline-block;
+  background: var(--rj-grad);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  transition: transform 0.5s var(--rj-ease);
+}
+.rj-hero-cta:hover {
+  opacity: 1;
+  transform: translateX(6px);
+}
+.rj-hero-cta:hover::after {
+  transform: translate(4px, -4px);
+}
+
+#contact button[type="submit"] {
+  border: 0;
+  background: none;
+  color: hsl(var(--foreground));
+  font-family: var(--font-space), system-ui, sans-serif;
+  font-size: clamp(1.1rem, 1.6vw, 1.45rem);
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  text-transform: uppercase;
+  transition: transform 0.4s var(--rj-ease);
+}
+#contact button[type="submit"] svg {
+  display: none;
+}
+#contact button[type="submit"]::after {
+  content: "\2192";
+  display: inline-block;
+  margin-left: 0.35em;
+  background: var(--rj-grad);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  transition: transform 0.5s var(--rj-ease);
+}
+#contact button[type="submit"]:hover {
+  opacity: 1;
+  transform: translateX(6px);
+}
+#contact button[type="submit"]:hover::after {
+  transform: translate(4px, -4px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rj-hero-cta,
+  .rj-hero-cta::after,
+  .rj-pager__all,
+  .rj-pager__all::after,
+  #contact button[type="submit"],
+  #contact button[type="submit"]::after {
+    transition: none !important;
+    transform: none !important;
+  }
 }
