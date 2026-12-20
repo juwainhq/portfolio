@@ -1282,6 +1282,66 @@
     }
   }
 
+  /* ======================= ORDER / HEADINGS / HEADER ======================= */
+
+  function orderSections() {
+    // Page must read About -> Work -> Services (matching the nav); the export
+    // shipped Services before Work.
+    var work = document.getElementById("work");
+    var services = document.getElementById("services");
+    if (!work || !services || !work.parentNode || work.parentNode !== services.parentNode) return;
+    var FOLLOWING = 4; // services already comes after work
+    if (work.compareDocumentPosition(services) & FOLLOWING) return;
+    work.parentNode.insertBefore(services, work.nextSibling);
+  }
+
+  function ensureSectionHeadings() {
+    // Services shipped with a tracked label only — promote it to the same
+    // display heading every other section has. React owns the label, so it is
+    // hidden (never removed) and re-hidden after re-renders.
+    var services = document.getElementById("services");
+    if (services) {
+      var hasH2 = services.querySelector("h2");
+      if (!hasH2) {
+        var label = null;
+        var spans = services.querySelectorAll("span");
+        for (var i = 0; i < spans.length; i++) {
+          if ((spans[i].textContent || "").trim() === "Services") { label = spans[i]; break; }
+        }
+        if (label && label.parentNode) {
+          var h2 = document.createElement("h2");
+          h2.className = "rj-h2 font-display rj-reveal";
+          h2.textContent = "Services";
+          label.parentNode.appendChild(h2);
+          label.style.display = "none";
+        }
+      } else {
+        var lbl = null;
+        var sp = services.querySelectorAll("span");
+        for (var k = 0; k < sp.length; k++) {
+          if ((sp[k].textContent || "").trim() === "Services" && sp[k].parentElement && sp[k].parentElement.querySelector("h2")) {
+            lbl = sp[k];
+            break;
+          }
+        }
+        if (lbl) lbl.style.display = "none";
+      }
+    }
+    // Work's heading is already an h2 — the stylesheet promotes it to the
+    // shared display scale (#work h2 rule).
+  }
+
+  function initHeaderState() {
+    var hdr = document.querySelector("header");
+    if (!hdr || hdr.getAttribute("data-rj-hdr")) return;
+    hdr.setAttribute("data-rj-hdr", "1");
+    var update = function () {
+      hdr.classList.toggle("rj-scrolled", window.scrollY > 16);
+    };
+    update();
+    window.addEventListener("scroll", update, { passive: true });
+  }
+
   /* ======================= INIT =========================================== */
 
   var initTimer = null;
@@ -1289,6 +1349,9 @@
   function init() {
     if (!document.body) return;
     applyRjConfig();
+    orderSections();
+    ensureSectionHeadings();
+    initHeaderState();
     ensureAbout();
     ensureFeed();
     ensureNav();

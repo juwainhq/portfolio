@@ -14,7 +14,7 @@
   --rj-grad: linear-gradient(120deg, #8fa0ff 0%, #a78bfa 45%, #f472b6 100%);
   --rj-grad-text: linear-gradient(120deg, #8fa0ff 0%, #a78bfa 45%, #f472b6 100%);
   --rj-ease: cubic-bezier(0.16, 1, 0.3, 1);
-  --rj-header-h: 4.5rem;
+  --rj-header-h: 3.875rem; /* measured header height (62px) */
 
   /* ======================================================================
      SITE PALETTE — deep indigo night. Replaces the original pure-black
@@ -1692,4 +1692,52 @@ html.light [data-project-page] {
   .rj-watchlist__cta {
     transition: none !important;
   }
+}
+
+/* ===================== SECTION RHYTHM & TYPE CONSISTENCY =================== */
+/* One display-heading scale for every major section (matches .rj-h2). */
+#about h2,
+#photos h2,
+#instagram h2,
+#work h2,
+#services h2 {
+  font-family: var(--font-space), system-ui, sans-serif;
+  font-size: clamp(2rem, 4.6vw, 3.75rem);
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  font-weight: 400;
+  text-transform: none;
+  color: hsl(var(--foreground));
+}
+#work h2 {
+  margin: 0;
+}
+
+/* Work joins the 112 / 160 / 192px vertical rhythm of its sibling sections
+   (it shipped on the tighter py-20/28/32 scale). */
+#work {
+  padding-top: 7rem;
+  padding-bottom: 7rem;
+}
+@media (min-width: 768px) {
+  #work {
+    padding-top: 10rem;
+    padding-bottom: 10rem;
+  }
+}
+@media (min-width: 1024px) {
+  #work {
+    padding-top: 12rem;
+    padding-bottom: 12rem;
+  }
+}
+
+/* Header: readable scrim over content once the page scrolls (solid, not
+   glass — glass stays reserved for follow / back-to-top / availability). */
+header {
+  border-bottom: 1px solid transparent;
+}
+header.rj-scrolled {
+  background-color: hsl(var(--background) / 0.93);
+  border-bottom-color: hsl(var(--foreground) / 0.09);
 }
