@@ -130,7 +130,73 @@
 
     // Static-export titles for the project pager (project-01 … project-07).
     pager: ["Portrait Series", "Character Study", "Identity", "Editorial", "Portrait", "Portrait Study", "Visual Archive"],
+
+    marquee: {
+      items: [
+        "Juwain Haque",
+        "Graphic Design",
+        "Brand Strategy",
+        "Business Consulting",
+        "Creative Direction",
+        "Dhaka · Working Worldwide",
+      ],
+    },
+
+    // value: number, or "auto" (resolved from the live page at render time).
+    stats: {
+      items: [
+        { value: "auto", auto: "projects", label: "Selected Projects" },
+        { value: "auto", auto: "services", label: "Creative Services" },
+        { value: "auto", auto: "photos", label: "Photographs" },
+        { value: "auto", auto: "years", label: "Years Independent" },
+      ],
+    },
   };
+
+  /* Admin panel overrides — config.rj written by /portfolio/admin.html. */
+  function applyRjConfig() {
+    try {
+      var raw = window.localStorage.getItem("site-config-v2");
+      if (!raw) return;
+      var parsed = JSON.parse(raw);
+      var cfg = parsed && parsed.config ? parsed.config : parsed;
+      var rj = cfg && cfg.rj;
+      if (!rj) return;
+      if (rj.instagram) {
+        if (rj.instagram.posts && rj.instagram.posts.length) CONFIG.instagram.posts = rj.instagram.posts;
+        if (rj.instagram.handle) CONFIG.instagram.handle = rj.instagram.handle;
+        if (rj.instagram.url) CONFIG.instagram.url = rj.instagram.url;
+      }
+      if (Array.isArray(rj.gallery) && rj.gallery.length) CONFIG.gallery = rj.gallery;
+      if (rj.about) {
+        if (rj.about.facts) CONFIG.about.facts = rj.about.facts;
+        if (rj.about.portrait) CONFIG.about.portrait = rj.about.portrait;
+        if (rj.about.portraitAlt) CONFIG.about.portraitAlt = rj.about.portraitAlt;
+        if (rj.about.caption) CONFIG.about.caption = rj.about.caption;
+      }
+      if (Array.isArray(rj.journey) && rj.journey.length) CONFIG.journey = rj.journey;
+      if (Array.isArray(rj.beyond) && rj.beyond.length) CONFIG.beyond = rj.beyond;
+      if (rj.availability) {
+        if (rj.availability.line) CONFIG.availability.line = rj.availability.line;
+        if (rj.availability.cta) CONFIG.availability.cta = rj.availability.cta;
+      }
+      if (rj.watchlist) {
+        if (rj.watchlist.url) CONFIG.watchlist.url = rj.watchlist.url;
+        if (rj.watchlist.count) CONFIG.watchlist.count = rj.watchlist.count;
+        if (Array.isArray(rj.watchlist.items) && rj.watchlist.items.length) {
+          CONFIG.watchlist.items = rj.watchlist.items;
+        }
+      }
+      if (rj.stats && Array.isArray(rj.stats.items) && rj.stats.items.length) {
+        CONFIG.stats = rj.stats;
+      }
+      if (rj.marquee && Array.isArray(rj.marquee.items) && rj.marquee.items.length) {
+        CONFIG.marquee = rj.marquee;
+      }
+    } catch (e) {
+      /* bad cache — keep built-in defaults */
+    }
+  }
 
   /* ======================= SMALL HELPERS ================================== */
 
@@ -572,14 +638,7 @@
     // Home/preview only — the strip sits between hero and About.
     var about = document.getElementById("about");
     if (!about || document.querySelector(".rj-marquee")) return;
-    var items = [
-      "Juwain Haque",
-      "Graphic Design",
-      "Brand Strategy",
-      "Business Consulting",
-      "Creative Direction",
-      "Dhaka · Working Worldwide",
-    ];
+    var items = (CONFIG.marquee && CONFIG.marquee.items) || [];
     var group = document.createElement("div");
     group.className = "rj-marquee__group";
     for (var i = 0; i < items.length; i++) {
@@ -878,12 +937,20 @@
     var start = heroStartYear();
     var years = start ? Math.max(1, new Date().getFullYear() - start) : null;
 
-    var stats = [
-      [projects, "Selected Projects"],
-      [services, "Creative Services"],
-      [photos, "Photographs"],
-    ];
-    if (years) stats.push([years, "Years Independent"]);
+    var autos = {
+      projects: projects,
+      services: services,
+      photos: photos,
+      years: years,
+    };
+    var defs = (CONFIG.stats && CONFIG.stats.items) || [];
+    var stats = [];
+    for (var d = 0; d < defs.length; d++) {
+      var def = defs[d] || {};
+      var val = def.value === "auto" || def.value == null ? autos[def.auto || "projects"] : Number(def.value);
+      if (val == null || isNaN(val)) continue;
+      stats.push([val, def.label || ""]);
+    }
 
     var cells = stats
       .map(function (s, idx) {
@@ -1221,6 +1288,7 @@
 
   function init() {
     if (!document.body) return;
+    applyRjConfig();
     ensureAbout();
     ensureFeed();
     ensureNav();
