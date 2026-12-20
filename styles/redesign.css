@@ -21,34 +21,34 @@
      theme: every surface, text, border and overlay in the design pulls
      from these variables (they drive the site's compiled Tailwind colors).
      ====================================================================== */
-  --background: 239 44% 9%;
-  --foreground: 238 55% 95%;
-  --card: 239 44% 12%;
-  --card-foreground: 238 55% 95%;
-  --popover: 239 44% 12%;
-  --popover-foreground: 238 55% 95%;
+  --background: 241 52% 17%;
+  --foreground: 238 60% 96%;
+  --card: 241 50% 22%;
+  --card-foreground: 238 60% 96%;
+  --popover: 241 50% 22%;
+  --popover-foreground: 238 60% 96%;
   --primary: 340 89% 70%;
-  --primary-foreground: 239 44% 9%;
-  --secondary: 239 38% 15%;
-  --secondary-foreground: 238 55% 95%;
-  --muted: 239 38% 15%;
-  --muted-foreground: 237 16% 64%;
-  --accent: 239 40% 16%;
-  --accent-foreground: 238 55% 95%;
+  --primary-foreground: 241 52% 17%;
+  --secondary: 241 42% 24%;
+  --secondary-foreground: 238 60% 96%;
+  --muted: 241 42% 24%;
+  --muted-foreground: 240 22% 78%;
+  --accent: 241 45% 25%;
+  --accent-foreground: 238 60% 96%;
   --destructive: 0 72% 45%;
-  --destructive-foreground: 238 55% 95%;
-  --border: 239 34% 20%;
-  --input: 239 34% 20%;
+  --destructive-foreground: 238 60% 96%;
+  --border: 241 42% 34%;
+  --input: 241 42% 34%;
   --ring: 239 84% 67%;
 
   /* Indigo → violet → plum wash behind every page */
-  --rj-page-grad: linear-gradient(178deg, #141436 0%, #191140 30%, #21133e 55%, #2a1333 78%, #1b1238 100%);
+  --rj-page-grad: linear-gradient(178deg, #212147 0%, #282052 30%, #31204e 55%, #3a2144 78%, #241c4a 100%);
 
   /* Fixed ambient glow mesh (dark) */
-  --rj-glow: radial-gradient(44% 38% at 16% 10%, rgba(99, 102, 241, 0.3), transparent 64%),
-    radial-gradient(40% 34% at 86% 22%, rgba(244, 114, 182, 0.16), transparent 66%),
-    radial-gradient(48% 42% at 70% 84%, rgba(139, 92, 246, 0.2), transparent 64%),
-    radial-gradient(34% 30% at 6% 74%, rgba(244, 114, 182, 0.1), transparent 68%);
+  --rj-glow: radial-gradient(44% 38% at 16% 10%, rgba(99, 102, 241, 0.36), transparent 64%),
+    radial-gradient(40% 34% at 86% 22%, rgba(244, 114, 182, 0.22), transparent 66%),
+    radial-gradient(48% 42% at 70% 84%, rgba(139, 92, 246, 0.26), transparent 64%),
+    radial-gradient(34% 30% at 6% 74%, rgba(244, 114, 182, 0.15), transparent 68%);
   /* Fine film grain tile */
   --rj-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='rjn'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23rjn)' opacity='0.05'/%3E%3C/svg%3E");
 }
@@ -128,28 +128,28 @@ main > section,
 .page-enter > section {
   background-image: radial-gradient(
     76% 420px at 50% 0%,
-    var(--rj-sec-glow, rgba(99, 102, 241, 0.11)),
+    var(--rj-sec-glow, rgba(99, 102, 241, 0.14)),
     transparent 72%
   );
   background-repeat: no-repeat;
 }
 #about {
-  --rj-sec-glow: rgba(99, 102, 241, 0.13);
+  --rj-sec-glow: rgba(99, 102, 241, 0.16);
 }
 #services {
-  --rj-sec-glow: rgba(167, 139, 250, 0.13);
+  --rj-sec-glow: rgba(167, 139, 250, 0.16);
 }
 #work {
-  --rj-sec-glow: rgba(244, 114, 182, 0.11);
+  --rj-sec-glow: rgba(244, 114, 182, 0.14);
 }
 #photos {
-  --rj-sec-glow: rgba(99, 102, 241, 0.12);
+  --rj-sec-glow: rgba(99, 102, 241, 0.15);
 }
 #instagram {
-  --rj-sec-glow: rgba(244, 114, 182, 0.12);
+  --rj-sec-glow: rgba(244, 114, 182, 0.15);
 }
 #contact {
-  --rj-sec-glow: rgba(139, 92, 246, 0.14);
+  --rj-sec-glow: rgba(139, 92, 246, 0.18);
 }
 /* No leftover neutral defaults: bare borders pick up the theme border */
 *,
@@ -1464,6 +1464,231 @@ html.light [data-project-page] {
     opacity: 0.35;
   }
   .rj-avail__cta {
+    transition: none !important;
+  }
+}
+
+/* ======================================================================
+   WATCHLIST — intermission strip: film-strip edges, draggable poster rail.
+   ====================================================================== */
+.rj-watchlist__head {
+  display: flex;
+  flex-direction: column;
+  gap: 1.75rem;
+}
+@media (min-width: 768px) {
+  .rj-watchlist__head {
+    flex-direction: row;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 2.5rem;
+  }
+}
+.rj-watchlist__tag {
+  margin: 1.5rem 0 0;
+  max-width: 46ch;
+  font-size: 0.98rem;
+  line-height: 1.7;
+  color: hsl(var(--muted-foreground));
+}
+.rj-watchlist__cta {
+  flex: none;
+  display: inline-block;
+  padding: 0.85rem 1.9rem;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  text-decoration: none;
+  white-space: nowrap;
+  color: hsl(var(--foreground));
+  background:
+    linear-gradient(hsl(var(--background) / 0.55), hsl(var(--background) / 0.55)) padding-box,
+    var(--rj-grad) border-box;
+  transition:
+    color 0.35s ease,
+    transform 0.35s var(--rj-ease);
+}
+.rj-watchlist__cta:hover {
+  color: #f5f3ff;
+  background:
+    linear-gradient(var(--rj-grad), var(--rj-grad)) padding-box,
+    var(--rj-grad) border-box;
+  transform: translateY(-2px);
+}
+
+/* Film-strip edges with sprocket holes */
+.rj-watchlist__strip {
+  height: 18px;
+  background-color: hsl(var(--foreground) / 0.06);
+  background-image: radial-gradient(circle at 9px center, hsl(var(--background)) 4.5px, transparent 5px);
+  background-size: 30px 18px;
+  border-top: 1px solid hsl(var(--foreground) / 0.1);
+  border-bottom: 1px solid hsl(var(--foreground) / 0.1);
+}
+
+/* Draggable poster rail */
+.rj-watchlist__rail {
+  display: flex;
+  gap: 1.25rem;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  padding: 1.5rem 0.25rem;
+  cursor: grab;
+  scrollbar-width: thin;
+  scrollbar-color: hsl(var(--foreground) / 0.3) transparent;
+}
+.rj-watchlist__rail.is-dragging {
+  cursor: grabbing;
+  scroll-snap-type: none;
+  user-select: none;
+}
+.rj-watchlist__rail::-webkit-scrollbar {
+  height: 6px;
+}
+.rj-watchlist__rail::-webkit-scrollbar-thumb {
+  background: hsl(var(--foreground) / 0.3);
+  border-radius: 3px;
+}
+.rj-watchlist__rail::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.rj-wl__card {
+  flex: none;
+  width: clamp(148px, 16vw, 200px);
+  scroll-snap-align: start;
+  text-decoration: none;
+  color: inherit;
+  display: flex;
+  flex-direction: column;
+  transition: transform 0.45s var(--rj-ease);
+}
+.rj-wl__card:hover {
+  transform: translateY(-8px);
+}
+.rj-wl__frame {
+  position: relative;
+  display: block;
+  aspect-ratio: 2 / 3;
+  overflow: hidden;
+  border-radius: 8px;
+  border: 1px solid hsl(var(--foreground) / 0.14);
+  background:
+    radial-gradient(120% 90% at 20% 0%, rgba(167, 139, 250, 0.35), transparent 60%),
+    radial-gradient(120% 90% at 90% 100%, rgba(244, 114, 182, 0.3), transparent 62%),
+    hsl(var(--card));
+  box-shadow: 0 18px 40px -20px rgba(10, 8, 28, 0.7);
+}
+.rj-wl__frame img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition:
+    transform 0.6s var(--rj-ease),
+    filter 0.6s ease;
+}
+.rj-wl__card:hover .rj-wl__frame img {
+  transform: scale(1.05);
+}
+.rj-wl__kind {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  z-index: 1;
+  padding: 0.3rem 0.55rem;
+  border-radius: 4px;
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: hsl(var(--foreground));
+  background: hsl(var(--background) / 0.72);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+/* Poster didn't load (offline/CDN): a designed placeholder instead of a hole */
+.rj-wl__ph {
+  position: absolute;
+  inset: 0;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  text-align: center;
+  font-size: 1.05rem;
+  line-height: 1.25;
+  background: transparent;
+  background-clip: padding-box;
+}
+.rj-wl__frame.is-fallback .rj-wl__ph {
+  display: flex;
+}
+.rj-wl__ph {
+  color: transparent;
+  background-image: var(--rj-grad-text);
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+.rj-wl__meta {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding-top: 0.85rem;
+}
+.rj-wl__title {
+  font-size: 1.02rem;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  line-height: 1.25;
+  color: hsl(var(--foreground));
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.rj-wl__sub {
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: hsl(var(--muted-foreground));
+}
+.rj-wl__note {
+  font-size: 0.85rem;
+  font-style: italic;
+  line-height: 1.45;
+  color: hsl(var(--foreground) / 0.85);
+}
+
+.rj-watchlist__foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.9rem;
+  margin-top: 1.4rem;
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: hsl(var(--muted-foreground));
+}
+.rj-watchlist__count {
+  color: hsl(var(--foreground));
+}
+.rj-watchlist__foot .rj-dot {
+  width: 5px;
+  height: 5px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rj-wl__card,
+  .rj-wl__frame img,
+  .rj-watchlist__cta {
     transition: none !important;
   }
 }

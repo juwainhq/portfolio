@@ -39,15 +39,13 @@
       { src: "images/gallery/g-6.webp", alt: "Black Nissan GT-R garage poster", caption: "Nissan GT-R — Poster Art", w: 900, h: 1125 },
     ],
 
-    // DRAFT copy — replace with your own details when ready.
     about: {
       portrait: "images/gallery/portrait.webp",
       portraitAlt: "Portrait of Juwain Haque",
       caption: "Juwain Haque — Dhaka, Bangladesh",
-      paragraphs: [
-        "I run an independent practice from Dhaka, working with founders, studios, and teams around the world. My work sits where design meets business — brand identities, visual systems, and the strategy that keeps them honest as a company grows.",
-        "Most days I'm sketching identities, refining type, or photographing the streets and car culture of Dhaka. I like quiet, confident design that knows what it's for, and I care as much about the reasoning behind a choice as the choice itself.",
-      ],
+      // Body copy lives in the page's About statement (static + site config);
+      // this block contributes the portrait and the quick facts.
+      paragraphs: [],
       facts: [
         ["Based in", "Dhaka, Bangladesh"],
         ["Practice", "Independent since 2022"],
@@ -63,50 +61,71 @@
       {
         year: "2021",
         title: "Poster Vault begins",
-        text: "A personal repository of unconstrained graphic explorations and artwork.",
+        text: "A personal archive of unconstrained poster explorations — the visual voice starts here.",
       },
       {
         year: "2022",
         title: "Independent practice",
-        text: "Established in Dhaka — brand and identity work for clients worldwide.",
+        text: "The studio goes solo out of Dhaka. First brands, first clients — worldwide from day one.",
       },
       {
         year: "2023",
         title: "Into the real world",
-        text: "Frame that stores love and memories — identity work that had to live off-screen too.",
+        text: "Identity work graduates from screen to street: print, packaging, places.",
       },
       {
         year: "2024",
         title: "Creative direction",
-        text: "Nocturne & Presence and neo-Grunge — mood, lighting and high-energy poster systems.",
+        text: "Mood, lighting, high-energy poster systems — campaigns with a pulse.",
       },
       {
         year: "2025",
         title: "Selected work",
-        text: "Pixelated Kisses, Chest Pain and Visual Noise — across identity, editorial and photography.",
+        text: "Pixelated Kisses, Chest Pain, Visual Noise — identity, editorial and photography, side by side.",
       },
     ],
 
     beyond: [
       {
         title: "Film Lab",
-        text: "Night streets, grain and long exposures — a film photography practice running alongside the studio.",
+        text: "Night streets, grain, long exposures — the film photography practice behind the studio's eye.",
         link: "https://juwainhq.github.io/film-lab/",
         linkLabel: "Visit Film Lab",
       },
       {
         title: "Photography Direction",
-        text: "Campaigns, covers and personal series — the eye behind Nocturne & Presence and the photo work.",
+        text: "Covers, campaigns and personal series — light chased on Dhaka's streets after dark.",
       },
       {
         title: "Business First",
-        text: "Every visual decision is pressure-tested against the business it has to serve.",
+        text: "Every frame gets pressure-tested against the business it has to serve. Taste, plus math.",
       },
     ],
 
     availability: {
       line: "Available for select projects",
       cta: "Start a Project",
+    },
+
+    // Snapshot of the collection at juwainhq.github.io/watchlist —
+    // re-sync the items array when the watchlist grows.
+    watchlist: {
+      url: "https://juwainhq.github.io/watchlist/",
+      count: "43",
+      items: [
+        { t: "Psych", y: "2006", g: "Comedy · Crime", k: "TV", img: "https://image.tmdb.org/t/p/w500/dD7Wy1RKutzATogW4OV4ttcnxbU.jpg" },
+        { t: "Chuck", y: "2007", g: "Action · Comedy", k: "TV", img: "https://image.tmdb.org/t/p/w500/t6rElWJ9EJAt5D5SMOw4ixHM38L.jpg" },
+        { t: "Modern Family", y: "2009", g: "Comedy · Family", k: "TV", img: "https://image.tmdb.org/t/p/w500/klL4yhwiU8aF4AuF5dCfJA9sRnS.jpg" },
+        { t: "The Mentalist", y: "2008", g: "Crime · Drama", k: "TV", img: "https://image.tmdb.org/t/p/w500/k0kMdO52LpC5JWgd0uWEH7gqcCe.jpg", note: "A most beloved show" },
+        { t: "The Dark Knight", y: "2008", g: "Action · Thriller", k: "Film", img: "https://image.tmdb.org/t/p/w500/qJ2tW6WMUDux911r6m7haRef0WH.jpg" },
+        { t: "Spider-Man: Into the Spider-Verse", y: "2018", g: "Animation · Action", k: "Film", img: "https://image.tmdb.org/t/p/w500/iiZZdoQBEYBv6id8su7ImL0oCbD.jpg" },
+        { t: "Project Hail Mary", y: "2026", g: "Sci-Fi · Adventure", k: "Film", img: "https://image.tmdb.org/t/p/w500/iOb2fjXLbpJgyQXe46n1WtGCnaa.jpg" },
+        { t: "Loki", y: "2021", g: "Drama · Sci-Fi", k: "TV", img: "https://image.tmdb.org/t/p/w500/kEl2t3OhXc3Zb9FBh1AuYzRTgZp.jpg" },
+        { t: "Moon Knight", y: "2022", g: "Mystery · Action", k: "TV", img: "https://image.tmdb.org/t/p/w500/9K3lbMf8TKvL9xGEbzi7TggWCNQ.jpg" },
+        { t: "Sono Bisque Doll wa Koi wo Suru", y: "2022", g: "Comedy · Romance", k: "Anime", img: "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx132405-qP7FQYGmNI3d.jpg" },
+        { t: "Yofukashi no Uta", y: "2022", g: "Comedy · Supernatural", k: "Anime", img: "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx141391-M3ZgUKTPENUk.jpg" },
+        { t: "Tsuki ga Kirei", y: "2017", g: "Drama · Romance", k: "Anime", img: "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx98202-H6RtsIMZPALF.png" },
+      ],
     },
 
     // Static-export titles for the project pager (project-01 … project-07).
@@ -876,7 +895,7 @@
       '<div class="rj-container">' +
       '<div class="rj-head rj-reveal">' +
       '<span class="rj-eyebrow">Journey</span>' +
-      '<h2 class="rj-h2 font-display">The road so far.</h2>' +
+      '<h2 class="rj-h2 font-display">The work, in order.</h2>' +
       "</div>" +
       '<ol class="rj-timeline">' +
       items +
@@ -923,13 +942,132 @@
       '<div class="rj-container">' +
       '<div class="rj-head rj-reveal">' +
       '<span class="rj-eyebrow">Beyond the Work</span>' +
-      '<h2 class="rj-h2 font-display">More than client work.</h2>' +
+      '<h2 class="rj-h2 font-display">Off the clock. Still making.</h2>' +
       "</div>" +
       '<div class="rj-beyond__grid">' +
       cards +
       "</div>" +
       "</div>";
     contact.parentNode.insertBefore(sec, contact);
+  }
+
+  function ensureWatchlist() {
+    if (document.getElementById("rj-watchlist")) return;
+    var contact = document.getElementById("contact");
+    if (!contact || !contact.parentNode) return;
+    var wl = CONFIG.watchlist || {};
+    var items = wl.items || [];
+    if (!items.length) return;
+
+    var cards = items
+      .map(function (it, idx) {
+        var note = it.note ? '<span class="rj-wl__note">&ldquo;' + it.note + "&rdquo;</span>" : "";
+        return (
+          '<a class="rj-wl__card rj-reveal" style="--rj-delay:' +
+          (idx % 6) * 70 +
+          'ms" href="' +
+          wl.url +
+          '" target="_blank" rel="noopener noreferrer">' +
+          '<span class="rj-wl__frame">' +
+          '<img src="' +
+          it.img +
+          '" alt="' +
+          it.t +
+          ' poster" loading="lazy" decoding="async" onerror="this.closest(\'.rj-wl__frame\').classList.add(\'is-fallback\');this.remove();">' +
+          '<span class="rj-wl__ph" aria-hidden="true">' +
+          it.t +
+          "</span>" +
+          '<span class="rj-wl__kind">' +
+          it.k +
+          "</span>" +
+          "</span>" +
+          '<span class="rj-wl__meta">' +
+          '<span class="rj-wl__title">' +
+          it.t +
+          "</span>" +
+          '<span class="rj-wl__sub">' +
+          it.y +
+          " · " +
+          it.g +
+          "</span>" +
+          note +
+          "</span>" +
+          "</a>"
+        );
+      })
+      .join("");
+
+    var sec = document.createElement("section");
+    sec.id = "rj-watchlist";
+    sec.className = "rj-section rj-watchlist";
+    sec.setAttribute("data-rj", "1");
+    sec.innerHTML =
+      '<div class="rj-container">' +
+      '<div class="rj-head rj-watchlist__head rj-reveal">' +
+      '<div>' +
+      '<span class="rj-eyebrow">Intermission</span>' +
+      '<h2 class="rj-h2 font-display">For the love of good stories.</h2>' +
+      '<p class="rj-watchlist__tag">One watchlist, many feelings &mdash; shows, films and anime, ranked by vibe, not by rule.</p>' +
+      "</div>" +
+      '<a class="rj-watchlist__cta" href="' +
+      wl.url +
+      '" target="_blank" rel="noopener noreferrer">Open full watchlist <span aria-hidden="true">&#8599;</span></a>' +
+      "</div>" +
+      '<div class="rj-watchlist__strip" aria-hidden="true"></div>' +
+      '<div class="rj-watchlist__rail">' +
+      cards +
+      "</div>" +
+      '<div class="rj-watchlist__strip" aria-hidden="true"></div>' +
+      '<div class="rj-watchlist__foot">' +
+      '<span class="rj-watchlist__count">' +
+      (wl.count || items.length) +
+      " titles</span>" +
+      '<span class="rj-dot" aria-hidden="true"></span>' +
+      "<span>TV</span>" +
+      '<span class="rj-dot" aria-hidden="true"></span>' +
+      "<span>Films</span>" +
+      '<span class="rj-dot" aria-hidden="true"></span>' +
+      "<span>Anime</span>" +
+      "</div>" +
+      "</div>";
+    contact.parentNode.insertBefore(sec, contact);
+
+    // Drag-to-scroll the rail (mouse + touch are native).
+    var rail = sec.querySelector(".rj-watchlist__rail");
+    var down = false,
+      startX = 0,
+      startScroll = 0,
+      moved = false;
+    rail.addEventListener("pointerdown", function (e) {
+      down = true;
+      moved = false;
+      startX = e.clientX;
+      startScroll = rail.scrollLeft;
+      rail.classList.add("is-dragging");
+    });
+    rail.addEventListener("pointermove", function (e) {
+      if (!down) return;
+      var dx = e.clientX - startX;
+      if (Math.abs(dx) > 4) moved = true;
+      rail.scrollLeft = startScroll - dx;
+    });
+    var release = function () {
+      down = false;
+      rail.classList.remove("is-dragging");
+    };
+    rail.addEventListener("pointerup", release);
+    rail.addEventListener("pointerleave", release);
+    // A drag shouldn't fire as a click.
+    rail.addEventListener(
+      "click",
+      function (e) {
+        if (moved) {
+          e.preventDefault();
+          e.stopPropagation();
+        }
+      },
+      true
+    );
   }
 
   function ensureAvailability() {
@@ -1040,6 +1178,7 @@
     ensureStats();
     ensureJourney();
     ensureBeyond();
+    ensureWatchlist();
     ensureAvailability();
     ensureProjectPager();
     syncSectionVisibility();
