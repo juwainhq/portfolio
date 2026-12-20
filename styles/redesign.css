@@ -157,12 +157,11 @@ main > section,
 ::before {
   border-color: hsl(var(--border));
 }
-/* Custom cursor: tint the difference-blend source off pure white */
-.cursor-fx-dot {
-  background: #f5f3ff;
-}
-.cursor-fx-ring {
-  border-color: hsla(239, 60%, 96%, 0.65);
+/* Custom cursor follower removed — its difference blend inverted to yellow
+   over the indigo gradients and glitched across buttons. Native cursor
+   remains; React still mounts the nodes but they never render. */
+.cursor-fx {
+  display: none !important;
 }
 
 /* ---------- global micro-accents ---------------------------------------- */
@@ -1299,16 +1298,19 @@ html.light [data-project-page] {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 1.6rem;
+  gap: 1.5rem;
   text-align: center;
-  padding: clamp(3rem, 6vw, 4.5rem) clamp(1.5rem, 4vw, 3rem);
-  border: 1px solid transparent;
-  border-radius: 1.25rem;
-  background:
-    linear-gradient(hsl(var(--card) / 0.55), hsl(var(--card) / 0.55)) padding-box,
-    var(--rj-grad) border-box;
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+  padding: clamp(1.5rem, 3vw, 2.5rem) 1.5rem;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+.rj-avail__meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
 }
 .rj-avail__dot {
   position: relative;
@@ -1844,6 +1846,103 @@ header.rj-scrolled {
   .rj-pager__all::after,
   #contact button[type="submit"],
   #contact button[type="submit"]::after {
+    transition: none !important;
+    transform: none !important;
+  }
+}
+
+
+/* ===================== REPOSITORIES (GitHub) ============================= */
+.rj-repos__head {
+  max-width: 900px;
+}
+.rj-repos__sub {
+  margin: 1.1rem 0 0;
+  font-size: clamp(0.95rem, 1.2vw, 1.05rem);
+  line-height: 1.65;
+  color: hsl(var(--muted-foreground));
+  max-width: 46rem;
+}
+.rj-repos__list {
+  margin-top: clamp(2.5rem, 5vw, 4rem);
+  border-bottom: 1px solid hsl(var(--foreground) / 0.1);
+}
+.rj-repos__row {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.6rem;
+  padding: clamp(1.4rem, 2.5vw, 2rem) 0;
+  border-top: 1px solid hsl(var(--foreground) / 0.1);
+  transition: transform 0.4s var(--rj-ease);
+}
+@media (min-width: 768px) {
+  .rj-repos__row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: baseline;
+    gap: 2rem;
+  }
+}
+.rj-repos__row:hover {
+  transform: translateX(6px);
+}
+.rj-repos__main {
+  display: block;
+  text-decoration: none;
+  color: inherit;
+  min-width: 0;
+}
+.rj-repos__titlerow {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.35em;
+}
+.rj-repos__name {
+  font-size: clamp(1.4rem, 2.4vw, 2.1rem);
+  font-weight: 500;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+  color: hsl(var(--foreground));
+}
+.rj-repos__main .rj-cta-arrow {
+  font-size: clamp(1.1rem, 1.8vw, 1.6rem);
+}
+.rj-repos__main:hover .rj-cta-arrow {
+  transform: translate(4px, -4px);
+}
+.rj-repos__desc {
+  margin: 0.45rem 0 0;
+  font-size: 0.95rem;
+  line-height: 1.6;
+  color: hsl(var(--muted-foreground));
+  max-width: 44rem;
+}
+.rj-repos__side {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.9rem;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: hsl(var(--muted-foreground));
+}
+.rj-repos__lang {
+  color: hsl(var(--foreground) / 0.85);
+}
+.rj-repos__live {
+  color: hsl(var(--foreground));
+  text-decoration: none;
+  border-bottom: 1px solid hsl(var(--foreground) / 0.35);
+  padding-bottom: 1px;
+  transition: border-color 0.3s ease;
+}
+.rj-repos__live:hover {
+  border-bottom-color: hsl(var(--foreground));
+}
+@media (prefers-reduced-motion: reduce) {
+  .rj-repos__row,
+  .rj-repos__main .rj-cta-arrow {
     transition: none !important;
     transform: none !important;
   }

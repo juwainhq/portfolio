@@ -151,6 +151,22 @@
         { value: "auto", auto: "years", label: "Years Independent" },
       ],
     },
+
+    // github.com/juwainhq — curated snapshot; admin can override via config.rj.
+    repos: {
+      heading: "Code, committed.",
+      sub: "Apps, tools and experiments \u2014 the repositories behind the live work.",
+      items: [
+        { name: "watchlist", url: "https://github.com/juwainhq/watchlist", home: "https://juwainhq.github.io/watchlist/", lang: "JavaScript", updated: "Dec 2026", desc: "The collection behind the Intermission rail \u2014 shows, films and anime sorted by feel, with a live admin." },
+        { name: "nova", url: "https://github.com/juwainhq/nova", home: "https://juwainhq.github.io/nova/", lang: "JavaScript", updated: "Oct 2026", desc: "Voice-first personal assistant \u2014 browser speech recognition and in-browser neural speech." },
+        { name: "LumaGrain", url: "https://github.com/juwainhq/LumaGrain", lang: "JavaScript", updated: "Sep 2026", desc: "Cinematic film grain, bloom and halation for Adobe Premiere Pro \u2014 a native-effects CEP panel." },
+        { name: "film-lab", url: "https://github.com/juwainhq/film-lab", home: "https://juwainhq.github.io/film-lab", lang: "HTML", updated: "Oct 2026", desc: "Night streets, grain, long exposures \u2014 the film photography journal behind the studio's eye." },
+        { name: "portfolio", url: "https://github.com/juwainhq/portfolio", home: "https://juwainhq.github.io/portfolio/", lang: "TypeScript", updated: "Sep 2026", desc: "This site \u2014 a static export wearing its redesign layer." },
+        { name: "mammi-biology-project", url: "https://github.com/juwainhq/mammi-biology-project", lang: "TypeScript", updated: "Oct 2026", desc: "HSC Biology Question Builder \u2014 exam papers from images to editable .docx, no backend required." },
+        { name: "surviver", url: "https://github.com/juwainhq/surviver", lang: "HTML", updated: "Nov 2026", desc: "" },
+        { name: "film", url: "https://github.com/juwainhq/film", lang: "JavaScript", updated: "Sep 2026", desc: "Built with Freebuff Cloud." },
+      ],
+    },
   };
 
   /* Admin panel overrides — config.rj written by /portfolio/admin.html. */
@@ -192,6 +208,13 @@
       }
       if (rj.marquee && Array.isArray(rj.marquee.items) && rj.marquee.items.length) {
         CONFIG.marquee = rj.marquee;
+      }
+      if (rj.repos) {
+        if (rj.repos.heading) CONFIG.repos.heading = rj.repos.heading;
+        if (rj.repos.sub) CONFIG.repos.sub = rj.repos.sub;
+        if (Array.isArray(rj.repos.items) && rj.repos.items.length) {
+          CONFIG.repos.items = rj.repos.items;
+        }
       }
     } catch (e) {
       /* bad cache — keep built-in defaults */
@@ -1188,6 +1211,70 @@
     );
   }
 
+  function ensureRepos() {
+    if (document.getElementById("rj-repos")) return;
+    var rp = CONFIG.repos || {};
+    var items = rp.items || [];
+    if (!items.length) return;
+    var anchor =
+      document.getElementById("rj-watchlist") ||
+      document.getElementById("rj-availability") ||
+      document.getElementById("contact");
+    if (!anchor || !anchor.parentNode) return;
+
+    var rows = items
+      .map(function (it, idx) {
+        var desc = it.desc
+          ? '<p class="rj-repos__desc">' + it.desc + "</p>"
+          : "";
+        var live = it.home
+          ? '<a class="rj-repos__live" href="' + it.home + '" target="_blank" rel="noopener noreferrer">Live \u2197</a>'
+          : "";
+        var meta =
+          '<div class="rj-repos__side">' +
+          (it.lang ? '<span class="rj-repos__lang">' + it.lang + "</span>" : "") +
+          (it.updated ? "<span>" + it.updated + "</span>" : "") +
+          live +
+          "</div>";
+        return (
+          '<div class="rj-repos__row rj-reveal" style="--rj-delay:' +
+          (idx % 6) * 60 +
+          'ms">' +
+          '<a class="rj-repos__main" href="' +
+          it.url +
+          '" target="_blank" rel="noopener noreferrer">' +
+          '<span class="rj-repos__titlerow">' +
+          '<span class="rj-repos__name font-display">' +
+          it.name +
+          '</span><span class="rj-cta-arrow" aria-hidden="true">\u2192</span></span>' +
+          desc +
+          "</a>" +
+          meta +
+          "</div>"
+        );
+      })
+      .join("");
+
+    var sec = document.createElement("section");
+    sec.id = "rj-repos";
+    sec.className = "rj-section";
+    sec.setAttribute("data-rj", "1");
+    sec.innerHTML =
+      '<div class="rj-container">' +
+      '<div class="rj-repos__head rj-reveal">' +
+      '<span class="rj-eyebrow">Open Source</span>' +
+      '<h2 class="rj-h2 font-display">' +
+      (rp.heading || "Code, committed.") +
+      "</h2>" +
+      '<p class="rj-repos__sub">' +
+      (rp.sub || "") +
+      "</p></div>" +
+      '<div class="rj-repos__list">' +
+      rows +
+      "</div></div>";
+    anchor.parentNode.insertBefore(sec, anchor);
+  }
+
   function ensureAvailability() {
     if (document.getElementById("rj-availability")) return;
     var contact = document.getElementById("contact");
@@ -1201,10 +1288,11 @@
     sec.innerHTML =
       '<div class="rj-container">' +
       '<div class="rj-avail__box rj-reveal">' +
+      '<div class="rj-avail__meta">' +
       '<span class="rj-avail__dot" aria-hidden="true"></span>' +
       '<p class="rj-avail__line font-display">' +
       (a.line || "Available for select projects") +
-      "</p>" +
+      "</p></div>" +
       '<a class="rj-avail__cta" href="#contact"><span>' +
       (a.cta || "Start a Project") +
       '</span><span class="rj-cta-arrow" aria-hidden="true">→</span></a>' +
@@ -1254,6 +1342,40 @@
     main.appendChild(nav);
   }
 
+  /* Safety net: React's entrance reveal for the hero CTA row (inline opacity:0)
+     intermittently never flips, leaving the primary buttons invisible. If an
+     element that starts hidden is still hidden inside the viewport after load,
+     force it visible — in-viewport stuck nodes only, never scroll-below ones. */
+  function ensureReveals() {
+    var tries = 0;
+    var force = function () {
+      var nodes = document.querySelectorAll('[style]');
+      for (var i = 0; i < nodes.length; i++) {
+        var el = nodes[i];
+        var inline = el.getAttribute('style') || '';
+        if (!/opacity:\s*0(\s*;|\s*$)/.test(inline)) continue;
+        var r = el.getBoundingClientRect();
+        if (r.bottom < 0 || r.top > window.innerHeight || r.width === 0) continue;
+        if (parseFloat(getComputedStyle(el).opacity) < 0.99) {
+          /* animation origin outranks !important author styles — neutralize it */
+          el.style.setProperty('animation', 'none', 'important');
+          el.style.setProperty('transition-delay', '0s', 'important');
+          el.style.setProperty('opacity', '1', 'important');
+        }
+      }
+    };
+    /* React re-renders the hero subtree for a few seconds after hydration and
+       clobbers one-shot inline fixes — retry until the writes survive. */
+    var iv = setInterval(function () {
+      force();
+      if (++tries >= 16) clearInterval(iv);
+    }, 500);
+    window.addEventListener('scroll', function once() {
+      window.removeEventListener('scroll', once);
+      setTimeout(force, 400);
+    }, { passive: true, once: true });
+  }
+
   function syncSectionVisibility() {
     // Respect config: sections turned off (e.g. Highlights) stay out of the page.
     // Only ever hides — never unhides, so a server-side hide is never overridden.
@@ -1263,20 +1385,30 @@
       var parsed = JSON.parse(raw);
       var cfg = parsed && parsed.config ? parsed.config : parsed;
       var sections = (cfg && cfg.sections) || [];
-      var hi = null;
+      var hidden = false;
       for (var i = 0; i < sections.length; i++) {
-        if (sections[i].id === "highlights") hi = sections[i];
-      }
-      if (!hi || hi.visible !== false) return;
-      var heading = (cfg && cfg.highlightsHeading) || "Selected Highlights";
-      var h2s = document.querySelectorAll("h2");
-      for (var j = 0; j < h2s.length; j++) {
-        if ((h2s[j].textContent || "").indexOf(heading) !== -1) {
-          var sec = h2s[j].closest("section");
-          if (sec) sec.style.display = "none";
-          return;
+        var s = sections[i];
+        if (!s || s.visible !== false) continue;
+        var el =
+          document.getElementById(s.id) ||
+          document.getElementById("rj-" + s.id);
+        if (el) {
+          el.style.display = "none";
+          hidden = true;
+        } else if (s.id === "highlights") {
+          // legacy fallback: match by heading text
+          var heading = (cfg && cfg.highlightsHeading) || "Selected Highlights";
+          var h2s = document.querySelectorAll("h2");
+          for (var j = 0; j < h2s.length; j++) {
+            if ((h2s[j].textContent || "").indexOf(heading) !== -1) {
+              var sec = h2s[j].closest("section");
+              if (sec) { sec.style.display = "none"; hidden = true; }
+              break;
+            }
+          }
         }
       }
+      if (!hidden) return;
     } catch (e) {
       /* no config — leave the page as rendered */
     }
@@ -1379,7 +1511,9 @@
     ensureJourney();
     ensureBeyond();
     ensureWatchlist();
+    ensureRepos();
     ensureAvailability();
+    ensureReveals();
     ensureProjectPager();
     syncSectionVisibility();
     ensureClock();

@@ -472,6 +472,20 @@
     marquee: {
       items: ["Juwain Haque", "Graphic Design", "Brand Strategy", "Business Consulting", "Creative Direction", "Dhaka · Working Worldwide"]
     },
+    repos: {
+      heading: "Code, committed.",
+      sub: "Apps, tools and experiments — the repositories behind the live work.",
+      items: [
+        { name: "watchlist", url: "https://github.com/juwainhq/watchlist", home: "https://juwainhq.github.io/watchlist/", lang: "JavaScript", updated: "Dec 2026", desc: "The collection behind the Intermission rail — shows, films and anime sorted by feel, with a live admin." },
+        { name: "nova", url: "https://github.com/juwainhq/nova", home: "https://juwainhq.github.io/nova/", lang: "JavaScript", updated: "Oct 2026", desc: "Voice-first personal assistant — browser speech recognition and in-browser neural speech." },
+        { name: "LumaGrain", url: "https://github.com/juwainhq/LumaGrain", lang: "JavaScript", updated: "Sep 2026", desc: "Cinematic film grain, bloom and halation for Adobe Premiere Pro — a native-effects CEP panel." },
+        { name: "film-lab", url: "https://github.com/juwainhq/film-lab", home: "https://juwainhq.github.io/film-lab", lang: "HTML", updated: "Oct 2026", desc: "Night streets, grain, long exposures — the film photography journal behind the studio's eye." },
+        { name: "portfolio", url: "https://github.com/juwainhq/portfolio", home: "https://juwainhq.github.io/portfolio/", lang: "TypeScript", updated: "Sep 2026", desc: "This site — a static export wearing its redesign layer." },
+        { name: "mammi-biology-project", url: "https://github.com/juwainhq/mammi-biology-project", lang: "TypeScript", updated: "Oct 2026", desc: "HSC Biology Question Builder — exam papers from images to editable .docx, no backend required." },
+        { name: "surviver", url: "https://github.com/juwainhq/surviver", lang: "HTML", updated: "Nov 2026", desc: "" },
+        { name: "film", url: "https://github.com/juwainhq/film", lang: "JavaScript", updated: "Sep 2026", desc: "Built with Freebuff Cloud." }
+      ]
+    },
     watchlist: {
       url: "https://juwainhq.github.io/watchlist/",
       count: "43",
@@ -593,6 +607,19 @@
           { k: "k", label: "Kind", type: "select", options: ["TV", "Film", "Anime"] },
           { k: "img", label: "Poster URL", type: "url" },
           { k: "note", label: "Note (optional)", type: "text" }
+        ] }
+    ]},
+    { id: "repos", ico: "{ }", label: "Repositories", lede: "GitHub repos shown in the Open Source section — github.com/juwainhq.", fields: [
+      { p: "rj.repos.heading", label: "Heading", type: "text" },
+      { p: "rj.repos.sub", label: "Subline", type: "textarea" },
+      { p: "rj.repos.items", label: "Repositories", type: "list",
+        rowFields: [
+          { k: "name", label: "Name", type: "text" },
+          { k: "url", label: "Repo URL", type: "url" },
+          { k: "home", label: "Live site (optional)", type: "url" },
+          { k: "lang", label: "Language", type: "text" },
+          { k: "updated", label: "Updated", type: "text" },
+          { k: "desc", label: "Description", type: "textarea" }
         ] }
     ]},
     { id: "instagram", ico: "◎", label: "Instagram", lede: "Handle, profile URL and the six feed tiles.", fields: [
