@@ -8,10 +8,10 @@
 :root {
   --rj-indigo: #6366f1;
   --rj-coral: #f472b6;
-  /* One accent family: Soft Indigo → violet → Warm Coral. The violet
-     bridge matches the ambient glow mesh; the text ramp lifts the first
-     stop for legibility on the indigo base. */
-  --rj-grad: linear-gradient(120deg, #6366f1 0%, #8b5cf6 45%, #f472b6 100%);
+  /* One accent family: Soft Indigo → violet → Warm Coral. Both ramps
+     share the same stops per theme — the start is lifted so 1px lines
+     and hairlines stay vivid against the indigo base. */
+  --rj-grad: linear-gradient(120deg, #8fa0ff 0%, #a78bfa 45%, #f472b6 100%);
   --rj-grad-text: linear-gradient(120deg, #8fa0ff 0%, #a78bfa 45%, #f472b6 100%);
   --rj-ease: cubic-bezier(0.16, 1, 0.3, 1);
   --rj-header-h: 4.5rem;
@@ -55,6 +55,7 @@
 
 /* Light theme (class lands on <html>): soft lavender paper — no white */
 html.light {
+  --rj-grad: linear-gradient(120deg, #4f46e5 0%, #6d28d9 45%, #ad1457 100%);
   --rj-grad-text: linear-gradient(120deg, #4f46e5 0%, #6d28d9 45%, #ad1457 100%);
   --background: 240 62% 97%;
   --foreground: 239 46% 15%;
