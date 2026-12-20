@@ -285,11 +285,7 @@ header nav a:focus-visible::after {
   font-weight: 500;
   letter-spacing: 0.3em;
   text-transform: uppercase;
-  background: var(--rj-grad-text);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  -webkit-text-fill-color: transparent;
+  color: hsl(var(--foreground));
 }
 
 .rj-h2 {
@@ -387,7 +383,7 @@ header nav a:focus-visible::after {
   display: block;
   height: 2px;
   margin-top: 0.85rem;
-  background: var(--rj-grad);
+  background: hsl(var(--foreground) / 0.55);
   opacity: 0.85;
 }
 .rj-about__caption {
@@ -890,23 +886,14 @@ header nav a:focus-visible::after {
    indigo ambient base.
    ========================================================================== */
 
-/* Section labels, hero status and CTA captions: tracked + medium weight */
+/* Section labels, hero status and CTA captions: clean foreground white
+   (gradient text here read as noisy — kept for headings and moments) */
 [class*="tracking-[0.3em]"][class*="font-medium"] {
-  background: var(--rj-grad-text);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  -webkit-text-fill-color: transparent;
+  color: hsl(var(--foreground));
 }
 
 /* Status dots: emerald → brand gradient */
 .bg-emerald-500 {
-  background-color: transparent;
-  background-image: var(--rj-grad);
-}
-
-/* Decorative hairlines (hero rules, meta dividers, CTA underlines) */
-[class*="h-px"][class*="bg-foreground"]:not([class*="w-full"]) {
   background-color: transparent;
   background-image: var(--rj-grad);
 }
