@@ -39,8 +39,16 @@
   --input: 239 34% 20%;
   --ring: 239 84% 67%;
 
-  /* Indigo → coral wash behind every page */
-  --rj-page-grad: linear-gradient(178deg, #131333 0%, #1a1142 42%, #25122f 78%, #1c1136 100%);
+  /* Indigo → violet → plum wash behind every page */
+  --rj-page-grad: linear-gradient(178deg, #141436 0%, #191140 30%, #21133e 55%, #2a1333 78%, #1b1238 100%);
+
+  /* Fixed ambient glow mesh (dark) */
+  --rj-glow: radial-gradient(44% 38% at 16% 10%, rgba(99, 102, 241, 0.3), transparent 64%),
+    radial-gradient(40% 34% at 86% 22%, rgba(244, 114, 182, 0.16), transparent 66%),
+    radial-gradient(48% 42% at 70% 84%, rgba(139, 92, 246, 0.2), transparent 64%),
+    radial-gradient(34% 30% at 6% 74%, rgba(244, 114, 182, 0.1), transparent 68%);
+  /* Fine film grain tile */
+  --rj-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='rjn'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23rjn)' opacity='0.05'/%3E%3C/svg%3E");
 }
 
 /* Light theme (class lands on <html>): soft lavender paper — no white */
@@ -66,7 +74,13 @@ html.light {
   --input: 239 40% 87%;
   --ring: 340 89% 70%;
 
-  --rj-page-grad: linear-gradient(178deg, #f5f3fe 0%, #faf2f8 55%, #fdf3ef 100%);
+  --rj-page-grad: linear-gradient(178deg, #f4f2fe 0%, #f7f1fb 35%, #fbf2f6 65%, #fdf3ee 100%);
+
+  /* Fixed ambient glow mesh (light) */
+  --rj-glow: radial-gradient(44% 38% at 16% 10%, rgba(99, 102, 241, 0.16), transparent 64%),
+    radial-gradient(40% 34% at 86% 22%, rgba(244, 114, 182, 0.14), transparent 66%),
+    radial-gradient(48% 42% at 70% 84%, rgba(139, 92, 246, 0.13), transparent 64%),
+    radial-gradient(34% 30% at 6% 74%, rgba(244, 114, 182, 0.1), transparent 68%);
 }
 
 /* Page wash: body propagates to the canvas (covers the work page and
@@ -76,6 +90,63 @@ body {
 }
 .min-h-screen.bg-background {
   background-image: var(--rj-page-grad);
+  /* stacking context so the fixed glow layer sits above this background
+     but below all content */
+  isolation: isolate;
+}
+
+/* ======================================================================
+     AMBIENT LAYER — fixed glow mesh + film grain, slowly drifting.
+     Pseudo-elements on body (pages without the site wrapper) and on the
+     wrapper itself (its isolation lets z-index:-1 clear the background).
+     ====================================================================== */
+body::before,
+.min-h-screen.bg-background::before {
+  content: "";
+  position: fixed;
+  inset: -6%;
+  z-index: -1;
+  pointer-events: none;
+  background-image: var(--rj-grain), var(--rj-glow);
+  background-size: 160px 160px, auto, auto, auto, auto;
+  animation: rj-glow-drift 34s ease-in-out infinite alternate;
+}
+@keyframes rj-glow-drift {
+  from {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  to {
+    transform: translate3d(-1.6%, 1.4%, 0) scale(1.05);
+  }
+}
+
+/* Section light pools — soft color rhythm down the page */
+main > section,
+.page-enter > section {
+  background-image: radial-gradient(
+    76% 420px at 50% 0%,
+    var(--rj-sec-glow, rgba(99, 102, 241, 0.11)),
+    transparent 72%
+  );
+  background-repeat: no-repeat;
+}
+#about {
+  --rj-sec-glow: rgba(99, 102, 241, 0.13);
+}
+#services {
+  --rj-sec-glow: rgba(167, 139, 250, 0.13);
+}
+#work {
+  --rj-sec-glow: rgba(244, 114, 182, 0.11);
+}
+#photos {
+  --rj-sec-glow: rgba(99, 102, 241, 0.12);
+}
+#instagram {
+  --rj-sec-glow: rgba(244, 114, 182, 0.12);
+}
+#contact {
+  --rj-sec-glow: rgba(139, 92, 246, 0.14);
 }
 /* No leftover neutral defaults: bare borders pick up the theme border */
 *,
@@ -539,8 +610,10 @@ header nav a:focus-visible::after {
   border-radius: 999px;
   border: 1px solid transparent;
   background:
-    linear-gradient(hsl(var(--background)), hsl(var(--background))) padding-box,
+    linear-gradient(hsl(var(--background) / 0.62), hsl(var(--background) / 0.62)) padding-box,
     var(--rj-grad) border-box;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
   transition:
     box-shadow 0.45s var(--rj-ease),
     transform 0.45s var(--rj-ease),
@@ -897,5 +970,9 @@ textarea:focus {
   .rj-follow,
   .rj-follow svg {
     transition: none !important;
+  }
+  body::before,
+  .min-h-screen.bg-background::before {
+    animation: none !important;
   }
 }
