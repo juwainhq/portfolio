@@ -57,6 +57,60 @@
         ["Status", "Open for select projects", true],
       ],
     },
+
+    // Scroll story — milestones drawn from the project archive (config years).
+    journey: [
+      {
+        year: "2021",
+        title: "Poster Vault begins",
+        text: "A personal repository of unconstrained graphic explorations and artwork.",
+      },
+      {
+        year: "2022",
+        title: "Independent practice",
+        text: "Established in Dhaka — brand and identity work for clients worldwide.",
+      },
+      {
+        year: "2023",
+        title: "Into the real world",
+        text: "Frame that stores love and memories — identity work that had to live off-screen too.",
+      },
+      {
+        year: "2024",
+        title: "Creative direction",
+        text: "Nocturne & Presence and neo-Grunge — mood, lighting and high-energy poster systems.",
+      },
+      {
+        year: "2025",
+        title: "Selected work",
+        text: "Pixelated Kisses, Chest Pain and Visual Noise — across identity, editorial and photography.",
+      },
+    ],
+
+    beyond: [
+      {
+        title: "Film Lab",
+        text: "Night streets, grain and long exposures — a film photography practice running alongside the studio.",
+        link: "https://juwainhq.github.io/film-lab/",
+        linkLabel: "Visit Film Lab",
+      },
+      {
+        title: "Photography Direction",
+        text: "Campaigns, covers and personal series — the eye behind Nocturne & Presence and the photo work.",
+      },
+      {
+        title: "Business First",
+        text: "Every visual decision is pressure-tested against the business it has to serve.",
+      },
+    ],
+
+    availability: {
+      line: "Available for select projects",
+      cta: "Start a Project",
+    },
+
+    // Static-export titles for the project pager (project-01 … project-07).
+    pager: ["Portrait Series", "Character Study", "Identity", "Editorial", "Portrait", "Portrait Study", "Visual Archive"],
   };
 
   /* ======================= SMALL HELPERS ================================== */
@@ -682,6 +736,296 @@
     if (spyCurrentId) applySpyActive(spyCurrentId);
   }
 
+  /* ======================= ENGAGEMENT =================================== */
+
+  var countObserver = null;
+
+  function armCountUp(root) {
+    var nums = root.querySelectorAll("[data-rj-count]");
+    if (!nums.length) return;
+    var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    var run = function (el) {
+      var target = parseInt(el.getAttribute("data-rj-count"), 10) || 0;
+      if (reduce) {
+        el.textContent = String(target);
+        return;
+      }
+      var start = null;
+      var dur = 1300;
+      var step = function (ts) {
+        if (start === null) start = ts;
+        var p = Math.min(1, (ts - start) / dur);
+        var eased = 1 - Math.pow(1 - p, 3);
+        el.textContent = String(Math.round(target * eased));
+        if (p < 1) requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+    };
+    if (!("IntersectionObserver" in window)) {
+      for (var i = 0; i < nums.length; i++) run(nums[i]);
+      return;
+    }
+    if (!countObserver) {
+      countObserver = new IntersectionObserver(
+        function (entries) {
+          entries.forEach(function (en) {
+            if (en.isIntersecting) {
+              run(en.target);
+              countObserver.unobserve(en.target);
+            }
+          });
+        },
+        { threshold: 0.4 }
+      );
+    }
+    for (var j = 0; j < nums.length; j++) countObserver.observe(nums[j]);
+  }
+
+  function heroStartYear() {
+    var spans = document.querySelectorAll("span");
+    for (var i = 0; i < spans.length; i++) {
+      var t = (spans[i].textContent || "").trim();
+      var m = t.match(/^Est\.\s*(20\d{2})$/) || t.match(/^Selected Work\s*(20\d{2})/);
+      if (m) return parseInt(m[1], 10);
+    }
+    return null;
+  }
+
+  function ensureStats() {
+    if (document.getElementById("rj-stats")) return;
+    var about = document.getElementById("about");
+    if (!about || !about.parentNode) return;
+
+    var hrefs = {};
+    var workLinks = document.querySelectorAll('#work a[href*="project-"]');
+    for (var i = 0; i < workLinks.length; i++) {
+      hrefs[workLinks[i].getAttribute("href")] = 1;
+    }
+    // The home grid shows a subset — the archive (and config) holds all of them.
+    var projects = (CONFIG.pager || []).length || Object.keys(hrefs).length || 7;
+    var services = document.querySelectorAll("#services h3").length || 4;
+    var photos = (CONFIG.gallery || []).length || 6;
+    var start = heroStartYear();
+    var years = start ? Math.max(1, new Date().getFullYear() - start) : null;
+
+    var stats = [
+      [projects, "Selected Projects"],
+      [services, "Creative Services"],
+      [photos, "Photographs"],
+    ];
+    if (years) stats.push([years, "Years Independent"]);
+
+    var cells = stats
+      .map(function (s, idx) {
+        return (
+          '<div class="rj-stat rj-reveal" style="--rj-delay:' +
+          idx * 80 +
+          'ms">' +
+          '<span class="rj-stat__num font-display" data-rj-count="' +
+          s[0] +
+          '">0</span>' +
+          '<span class="rj-stat__label">' +
+          s[1] +
+          "</span>" +
+          "</div>"
+        );
+      })
+      .join("");
+
+    var sec = document.createElement("section");
+    sec.id = "rj-stats";
+    sec.className = "rj-section rj-stats";
+    sec.setAttribute("data-rj", "1");
+    sec.setAttribute("aria-label", "At a glance");
+    sec.innerHTML = '<div class="rj-container"><div class="rj-stats__grid">' + cells + "</div></div>";
+    about.parentNode.insertBefore(sec, about.nextSibling);
+    armCountUp(sec);
+  }
+
+  function ensureJourney() {
+    if (document.getElementById("rj-journey")) return;
+    var about = document.getElementById("about");
+    if (!about || !about.parentNode) return;
+    var anchor = document.getElementById("rj-stats") || about;
+
+    var items = (CONFIG.journey || [])
+      .map(function (item) {
+        return (
+          '<li class="rj-timeline__item rj-reveal">' +
+          '<span class="rj-timeline__year">' +
+          item.year +
+          "</span>" +
+          '<div class="rj-timeline__body">' +
+          '<h3 class="rj-timeline__title font-display"><span class="rj-timeline__dot" aria-hidden="true"></span>' +
+          item.title +
+          "</h3>" +
+          "<p>" +
+          item.text +
+          "</p>" +
+          "</div>" +
+          "</li>"
+        );
+      })
+      .join("");
+
+    var sec = document.createElement("section");
+    sec.id = "rj-journey";
+    sec.className = "rj-section rj-journey";
+    sec.setAttribute("data-rj", "1");
+    sec.innerHTML =
+      '<div class="rj-container">' +
+      '<div class="rj-head rj-reveal">' +
+      '<span class="rj-eyebrow">Journey</span>' +
+      '<h2 class="rj-h2 font-display">The road so far.</h2>' +
+      "</div>" +
+      '<ol class="rj-timeline">' +
+      items +
+      "</ol>" +
+      "</div>";
+    anchor.parentNode.insertBefore(sec, anchor.nextSibling);
+  }
+
+  function ensureBeyond() {
+    if (document.getElementById("rj-beyond")) return;
+    var contact = document.getElementById("contact");
+    if (!contact || !contact.parentNode) return;
+
+    var cards = (CONFIG.beyond || [])
+      .map(function (c, idx) {
+        var link = c.link
+          ? '<a class="rj-beyond__link" href="' +
+            c.link +
+            '" target="_blank" rel="noopener noreferrer">' +
+            c.linkLabel +
+            ' <span aria-hidden="true">↗</span></a>'
+          : "";
+        return (
+          '<article class="rj-beyond__card rj-reveal" style="--rj-delay:' +
+          idx * 90 +
+          'ms">' +
+          "<h3>" +
+          c.title +
+          "</h3>" +
+          "<p>" +
+          c.text +
+          "</p>" +
+          link +
+          "</article>"
+        );
+      })
+      .join("");
+
+    var sec = document.createElement("section");
+    sec.id = "rj-beyond";
+    sec.className = "rj-section rj-beyond";
+    sec.setAttribute("data-rj", "1");
+    sec.innerHTML =
+      '<div class="rj-container">' +
+      '<div class="rj-head rj-reveal">' +
+      '<span class="rj-eyebrow">Beyond the Work</span>' +
+      '<h2 class="rj-h2 font-display">More than client work.</h2>' +
+      "</div>" +
+      '<div class="rj-beyond__grid">' +
+      cards +
+      "</div>" +
+      "</div>";
+    contact.parentNode.insertBefore(sec, contact);
+  }
+
+  function ensureAvailability() {
+    if (document.getElementById("rj-availability")) return;
+    var contact = document.getElementById("contact");
+    if (!contact || !contact.parentNode) return;
+    var a = CONFIG.availability || {};
+
+    var sec = document.createElement("section");
+    sec.id = "rj-availability";
+    sec.className = "rj-section rj-avail";
+    sec.setAttribute("data-rj", "1");
+    sec.innerHTML =
+      '<div class="rj-container">' +
+      '<div class="rj-avail__box rj-reveal">' +
+      '<span class="rj-avail__dot" aria-hidden="true"></span>' +
+      '<p class="rj-avail__line font-display">' +
+      (a.line || "Available for select projects") +
+      "</p>" +
+      '<a class="rj-avail__cta" href="#contact">' +
+      (a.cta || "Start a Project") +
+      "</a>" +
+      "</div>" +
+      "</div>";
+    contact.parentNode.insertBefore(sec, contact);
+  }
+
+  function ensureProjectPager() {
+    if (document.getElementById("rj-pager")) return;
+    if (!/\/work\/project-\d+/.test(location.pathname)) return;
+    var main = document.querySelector("main");
+    if (!main) return;
+    var m = location.pathname.match(/project-(\d+)/);
+    var idx = m ? parseInt(m[1], 10) : 0;
+    if (!idx || idx < 1 || idx > (CONFIG.pager || []).length) return;
+    var titles = CONFIG.pager;
+    var prevIdx = idx === 1 ? titles.length : idx - 1;
+    var nextIdx = idx === titles.length ? 1 : idx + 1;
+    var pad = function (n) {
+      return n < 10 ? "0" + n : String(n);
+    };
+
+    var nav = document.createElement("nav");
+    nav.id = "rj-pager";
+    nav.className = "rj-pager";
+    nav.setAttribute("data-rj", "1");
+    nav.setAttribute("aria-label", "More projects");
+    nav.innerHTML =
+      '<a class="rj-pager__side rj-reveal" href="/portfolio/work/project-' +
+      pad(prevIdx) +
+      '">' +
+      '<span class="rj-pager__label">Previous</span>' +
+      '<span class="rj-pager__title font-display">' +
+      titles[prevIdx - 1] +
+      "</span>" +
+      "</a>" +
+      '<a class="rj-pager__all rj-reveal" href="/portfolio/work">All Projects</a>' +
+      '<a class="rj-pager__side rj-pager__side--next rj-reveal" style="--rj-delay:90ms" href="/portfolio/work/project-' +
+      pad(nextIdx) +
+      '">' +
+      '<span class="rj-pager__label">Next <span aria-hidden="true">→</span></span>' +
+      '<span class="rj-pager__title font-display">' +
+      titles[nextIdx - 1] +
+      "</span>" +
+      "</a>";
+    main.appendChild(nav);
+  }
+
+  function syncSectionVisibility() {
+    // Respect config: sections turned off (e.g. Highlights) stay out of the page.
+    // Only ever hides — never unhides, so a server-side hide is never overridden.
+    try {
+      var raw = window.localStorage.getItem("site-config-v2");
+      if (!raw) return;
+      var parsed = JSON.parse(raw);
+      var cfg = parsed && parsed.config ? parsed.config : parsed;
+      var sections = (cfg && cfg.sections) || [];
+      var hi = null;
+      for (var i = 0; i < sections.length; i++) {
+        if (sections[i].id === "highlights") hi = sections[i];
+      }
+      if (!hi || hi.visible !== false) return;
+      var heading = (cfg && cfg.highlightsHeading) || "Selected Highlights";
+      var h2s = document.querySelectorAll("h2");
+      for (var j = 0; j < h2s.length; j++) {
+        if ((h2s[j].textContent || "").indexOf(heading) !== -1) {
+          var sec = h2s[j].closest("section");
+          if (sec) sec.style.display = "none";
+          return;
+        }
+      }
+    } catch (e) {
+      /* no config — leave the page as rendered */
+    }
+  }
+
   /* ======================= INIT =========================================== */
 
   var initTimer = null;
@@ -693,6 +1037,12 @@
     ensureNav();
     ensureSocials();
     ensureMarquee();
+    ensureStats();
+    ensureJourney();
+    ensureBeyond();
+    ensureAvailability();
+    ensureProjectPager();
+    syncSectionVisibility();
     ensureClock();
     ensureFooterYear();
     ensureThemeColor();
