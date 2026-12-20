@@ -351,7 +351,7 @@
       "</div>" +
       '<div class="rj-ig__actions">' +
       '<div class="rj-avatar" aria-hidden="true">J</div>' +
-      '<a class="rj-follow" href="' + ig.url + '" target="_blank" rel="noopener noreferrer">Follow on Instagram ' + ARROW_ICON + "</a>" +
+      '<a class="rj-follow" href="' + ig.url + '" target="_blank" rel="noopener noreferrer"><span>Follow on Instagram</span><span class="rj-cta-arrow" aria-hidden="true">→</span></a>' +
       "</div></div>" +
       '<div class="rj-ig__grid rj-reveal" style="--rj-delay:80ms">' + tiles + "</div>" +
       '<div class="rj-ig__foot rj-reveal" style="--rj-delay:140ms">' +
@@ -1129,7 +1129,7 @@
       "</div>" +
       '<a class="rj-watchlist__cta" href="' +
       wl.url +
-      '" target="_blank" rel="noopener noreferrer">Open full watchlist <span aria-hidden="true">&#8599;</span></a>' +
+      '" target="_blank" rel="noopener noreferrer"><span>Open full watchlist</span><span class="rj-cta-arrow" aria-hidden="true">↗</span></a>' +
       "</div>" +
       '<div class="rj-watchlist__strip" aria-hidden="true"></div>' +
       '<div class="rj-watchlist__rail">' +
@@ -1205,9 +1205,9 @@
       '<p class="rj-avail__line font-display">' +
       (a.line || "Available for select projects") +
       "</p>" +
-      '<a class="rj-avail__cta" href="#contact">' +
+      '<a class="rj-avail__cta" href="#contact"><span>' +
       (a.cta || "Start a Project") +
-      "</a>" +
+      '</span><span class="rj-cta-arrow" aria-hidden="true">→</span></a>' +
       "</div>" +
       "</div>";
     contact.parentNode.insertBefore(sec, contact);

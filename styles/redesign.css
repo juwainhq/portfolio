@@ -605,38 +605,23 @@ html {
 .rj-follow {
   display: inline-flex;
   align-items: center;
-  gap: 0.7rem;
-  padding: 0.9rem 1.6rem;
-  font-size: 11px;
+  gap: 0.3em;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  font-family: var(--font-space), system-ui, sans-serif;
+  font-size: clamp(1.05rem, 1.5vw, 1.35rem);
   font-weight: 500;
-  letter-spacing: 0.2em;
+  line-height: 1;
+  letter-spacing: -0.01em;
   text-transform: uppercase;
+  text-decoration: none;
   color: hsl(var(--foreground));
-  border-radius: 999px;
-  border: 1px solid transparent;
-  background:
-    linear-gradient(hsl(var(--background) / 0.85), hsl(var(--background) / 0.85)) padding-box,
-    var(--rj-grad) border-box;
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  transition:
-    box-shadow 0.45s var(--rj-ease),
-    transform 0.45s var(--rj-ease),
-    color 0.3s ease;
-}
-.rj-follow svg {
-  transition: transform 0.45s var(--rj-ease);
+  transition: transform 0.4s var(--rj-ease), color 0.3s ease;
 }
 .rj-follow:hover {
-  transform: translateY(-2px);
-  color: #f5f3ff;
-  background:
-    linear-gradient(var(--rj-grad), var(--rj-grad)) padding-box,
-    var(--rj-grad) border-box;
-  box-shadow: 0 14px 34px -14px rgba(99, 102, 241, 0.55);
-}
-.rj-follow:hover svg {
-  transform: translateX(4px);
+  transform: translateX(6px);
 }
 
 .rj-ig__grid {
@@ -1359,29 +1344,47 @@ html.light [data-project-page] {
   line-height: 1.1;
   color: hsl(var(--foreground));
 }
-.rj-avail__cta {
+/* CTAs share the original "View All Works" anatomy: display type + arrow,
+   no pill, no border — the arrow carries the accent gradient. */
+.rj-cta-arrow {
   display: inline-block;
-  padding: 0.95rem 2.3rem;
-  border: 1px solid transparent;
-  border-radius: 999px;
-  font-size: 11px;
+  background: var(--rj-grad);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  transition: transform 0.5s var(--rj-ease);
+}
+.rj-avail__cta {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.3em;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  font-family: var(--font-space), system-ui, sans-serif;
+  font-size: clamp(1.5rem, 3vw, 2.6rem);
   font-weight: 500;
-  letter-spacing: 0.2em;
+  line-height: 0.95;
+  letter-spacing: -0.02em;
   text-transform: uppercase;
+  text-decoration: none;
   color: hsl(var(--foreground));
-  background:
-    linear-gradient(hsl(var(--background) / 0.6), hsl(var(--background) / 0.6)) padding-box,
-    var(--rj-grad) border-box;
-  transition:
-    color 0.35s ease,
-    transform 0.35s var(--rj-ease);
+  transition: transform 0.4s var(--rj-ease);
 }
 .rj-avail__cta:hover {
-  color: #f5f3ff;
-  background:
-    linear-gradient(var(--rj-grad), var(--rj-grad)) padding-box,
-    var(--rj-grad) border-box;
-  transform: translateY(-2px);
+  transform: translateX(6px);
+}
+.rj-avail__cta:hover .rj-cta-arrow,
+.rj-follow:hover .rj-cta-arrow,
+.rj-watchlist__cta:hover .rj-cta-arrow {
+  transform: translate(4px, -4px);
+}
+.rj-avail__cta:focus-visible,
+.rj-follow:focus-visible,
+.rj-watchlist__cta:focus-visible {
+  outline: 2px solid hsl(var(--ring));
+  outline-offset: 5px;
 }
 
 /* ---------- project pager ---------- */
@@ -1494,30 +1497,26 @@ html.light [data-project-page] {
 }
 .rj-watchlist__cta {
   flex: none;
-  display: inline-block;
-  padding: 0.85rem 1.9rem;
-  border: 1px solid transparent;
-  border-radius: 999px;
-  font-size: 11px;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3em;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  font-family: var(--font-space), system-ui, sans-serif;
+  font-size: clamp(1.05rem, 1.4vw, 1.3rem);
   font-weight: 500;
-  letter-spacing: 0.18em;
+  line-height: 1;
+  letter-spacing: -0.01em;
   text-transform: uppercase;
   text-decoration: none;
   white-space: nowrap;
   color: hsl(var(--foreground));
-  background:
-    linear-gradient(hsl(var(--background) / 0.55), hsl(var(--background) / 0.55)) padding-box,
-    var(--rj-grad) border-box;
-  transition:
-    color 0.35s ease,
-    transform 0.35s var(--rj-ease);
+  transition: transform 0.35s var(--rj-ease), color 0.3s ease;
 }
 .rj-watchlist__cta:hover {
-  color: #f5f3ff;
-  background:
-    linear-gradient(var(--rj-grad), var(--rj-grad)) padding-box,
-    var(--rj-grad) border-box;
-  transform: translateY(-2px);
+  transform: translateX(6px);
 }
 
 /* Film-strip edges with sprocket holes */
@@ -1729,6 +1728,15 @@ html.light [data-project-page] {
   #work {
     padding-top: 12rem;
     padding-bottom: 12rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rj-cta-arrow,
+  .rj-avail__cta,
+  .rj-follow,
+  .rj-watchlist__cta {
+    transition: none !important;
   }
 }
 
