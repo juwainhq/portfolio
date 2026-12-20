@@ -8,9 +8,11 @@
 :root {
   --rj-indigo: #6366f1;
   --rj-coral: #f472b6;
-  --rj-grad: linear-gradient(120deg, #6366f1 0%, #f472b6 100%);
-  /* Darkened stops for gradient *text* on light backgrounds (legibility) */
-  --rj-grad-text: linear-gradient(120deg, #818cf8 0%, #f9a8d4 100%);
+  /* One accent family: Soft Indigo → violet → Warm Coral. The violet
+     bridge matches the ambient glow mesh; the text ramp lifts the first
+     stop for legibility on the indigo base. */
+  --rj-grad: linear-gradient(120deg, #6366f1 0%, #8b5cf6 45%, #f472b6 100%);
+  --rj-grad-text: linear-gradient(120deg, #8fa0ff 0%, #a78bfa 45%, #f472b6 100%);
   --rj-ease: cubic-bezier(0.16, 1, 0.3, 1);
   --rj-header-h: 4.5rem;
 
@@ -53,7 +55,7 @@
 
 /* Light theme (class lands on <html>): soft lavender paper — no white */
 html.light {
-  --rj-grad-text: linear-gradient(120deg, #4f46e5 0%, #be185d 100%);
+  --rj-grad-text: linear-gradient(120deg, #4f46e5 0%, #6d28d9 45%, #ad1457 100%);
   --background: 240 62% 97%;
   --foreground: 239 46% 15%;
   --card: 240 70% 99%;
@@ -179,12 +181,18 @@ button:focus-visible {
 a[data-rj-grad] {
   transition: color 0.3s ease;
 }
-a[data-rj-grad]:hover {
+ a[data-rj-grad]:hover {
   background: var(--rj-grad-text);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
   -webkit-text-fill-color: transparent;
+}
+/* keep any icon inside a gradient link solid (stroke=currentColor
+   would otherwise inherit the transparent hover color) */
+a[data-rj-grad]:hover svg {
+  color: hsl(var(--foreground));
+  -webkit-text-fill-color: initial;
 }
 
 /* ---------- nav: gradient hover underline -------------------------------- */
@@ -610,7 +618,7 @@ header nav a:focus-visible::after {
   border-radius: 999px;
   border: 1px solid transparent;
   background:
-    linear-gradient(hsl(var(--background) / 0.62), hsl(var(--background) / 0.62)) padding-box,
+    linear-gradient(hsl(var(--background) / 0.85), hsl(var(--background) / 0.85)) padding-box,
     var(--rj-grad) border-box;
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
@@ -837,7 +845,7 @@ header nav a:focus-visible::after {
 .rj-lb__count {
   font-size: 11px;
   letter-spacing: 0.3em;
-  background: var(--rj-grad);
+  background: var(--rj-grad-text);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -877,8 +885,8 @@ header nav a:focus-visible::after {
    Site-wide accents — applied on every page that loads this stylesheet.
    Targets the compiled markup of the original site (tracked labels,
    hairlines, status dots, hover reveals) so the whole experience shares
-   the Soft Indigo → Warm Coral accent language without altering the
-   minimal monochrome base.
+   the Soft Indigo → violet → Warm Coral accent language over the
+   indigo ambient base.
    ========================================================================== */
 
 /* Section labels, hero status and CTA captions: tracked + medium weight */
