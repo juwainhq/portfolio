@@ -1995,3 +1995,179 @@ header.rj-scrolled {
     transform: none !important;
   }
 }
+
+/* ===================== VERTICAL VIDEOS (Extras block) =================== */
+/* A horizontal rail of 9:16 clips inside #rj-extras — hover plays (muted),
+   click toggles; preload=metadata keeps the page light until asked. */
+.rj-vids {
+  display: flex;
+  gap: clamp(0.9rem, 1.6vw, 1.4rem);
+  overflow-x: auto;
+  padding-bottom: 0.5rem;
+  scroll-snap-type: x proximity;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+}
+.rj-vid {
+  flex: 0 0 clamp(178px, 19vw, 248px);
+  scroll-snap-align: start;
+}
+.rj-vid__frame {
+  position: relative;
+  aspect-ratio: 9 / 16;
+  border-radius: 14px;
+  overflow: hidden;
+  background: hsl(var(--card));
+  border: 1px solid hsl(var(--border));
+}
+.rj-vid__frame video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.rj-vid__badge {
+  position: absolute;
+  left: 12px;
+  bottom: 12px;
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: hsl(var(--background) / 0.72);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  color: hsl(var(--foreground));
+  font-size: 0.75rem;
+  line-height: 1;
+  padding-left: 2px;
+  pointer-events: none;
+  transition: opacity 0.25s ease;
+}
+.rj-vid__badge.is-hidden {
+  opacity: 0;
+}
+.rj-vid__meta {
+  margin-top: 0.7rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+.rj-vid__title {
+  font-size: 0.95rem;
+  font-weight: 500;
+  color: hsl(var(--foreground));
+}
+.rj-vid__note {
+  font-size: 0.8rem;
+  line-height: 1.5;
+  color: hsl(var(--muted-foreground));
+}
+
+/* ===================== THEME VARIANTS =================================== */
+/* Admin → Theme. Only the accent family changes (gradient, primary, ring,
+   page wash, ambient glow) — surfaces and text stay put. Original theme
+   sets no attribute, so the defaults above apply untouched. Each theme is
+   contrast-safe for gradient text: dark stops are high-luminance, light
+   stops are deep (all ≥ 4.5:1 on their page backgrounds). */
+
+:root[data-rj-theme="ocean"] {
+  --rj-indigo: #0ea5e9;
+  --rj-coral: #22d3ee;
+  --rj-grad: linear-gradient(120deg, #8fd3ff 0%, #5ec8f5 45%, #45e0d4 100%);
+  --rj-grad-text: linear-gradient(120deg, #8fd3ff 0%, #5ec8f5 45%, #45e0d4 100%);
+  --primary: 197 93% 60%;
+  --ring: 197 93% 66%;
+  --rj-page-grad: linear-gradient(178deg, #16294a 0%, #183055 30%, #1b3a5c 55%, #16324f 78%, #14253f 100%);
+  --rj-glow: radial-gradient(44% 38% at 16% 10%, rgba(56, 189, 248, 0.32), transparent 64%),
+    radial-gradient(40% 34% at 86% 22%, rgba(45, 212, 191, 0.2), transparent 66%),
+    radial-gradient(48% 42% at 70% 84%, rgba(59, 130, 246, 0.24), transparent 64%),
+    radial-gradient(34% 30% at 6% 74%, rgba(34, 211, 238, 0.14), transparent 68%);
+}
+html.light[data-rj-theme="ocean"] {
+  --rj-grad: linear-gradient(120deg, #075985 0%, #0369a1 45%, #0f766e 100%);
+  --rj-grad-text: linear-gradient(120deg, #075985 0%, #0369a1 45%, #0f766e 100%);
+  --primary: 197 92% 50%;
+  --ring: 197 92% 55%;
+  --rj-page-grad: linear-gradient(178deg, #eef7fd 0%, #eef9fb 35%, #f0f7f8 65%, #f1f6f3 100%);
+  --rj-glow: radial-gradient(44% 38% at 16% 10%, rgba(56, 189, 248, 0.14), transparent 64%),
+    radial-gradient(40% 34% at 86% 22%, rgba(45, 212, 191, 0.12), transparent 66%),
+    radial-gradient(48% 42% at 70% 84%, rgba(59, 130, 246, 0.12), transparent 64%),
+    radial-gradient(34% 30% at 6% 74%, rgba(34, 211, 238, 0.1), transparent 68%);
+}
+
+:root[data-rj-theme="emerald"] {
+  --rj-indigo: #10b981;
+  --rj-coral: #2dd4bf;
+  --rj-grad: linear-gradient(120deg, #6ee7b7 0%, #34d399 45%, #2dd4bf 100%);
+  --rj-grad-text: linear-gradient(120deg, #6ee7b7 0%, #34d399 45%, #2dd4bf 100%);
+  --primary: 160 74% 55%;
+  --ring: 158 76% 62%;
+  --rj-page-grad: linear-gradient(178deg, #142c26 0%, #16312b 30%, #193831 55%, #15312c 78%, #132824 100%);
+  --rj-glow: radial-gradient(44% 38% at 16% 10%, rgba(52, 211, 153, 0.3), transparent 64%),
+    radial-gradient(40% 34% at 86% 22%, rgba(45, 212, 191, 0.18), transparent 66%),
+    radial-gradient(48% 42% at 70% 84%, rgba(16, 185, 129, 0.24), transparent 64%),
+    radial-gradient(34% 30% at 6% 74%, rgba(52, 211, 153, 0.14), transparent 68%);
+}
+html.light[data-rj-theme="emerald"] {
+  --rj-grad: linear-gradient(120deg, #047857 0%, #065f46 45%, #0f766e 100%);
+  --rj-grad-text: linear-gradient(120deg, #047857 0%, #065f46 45%, #0f766e 100%);
+  --primary: 158 72% 45%;
+  --ring: 160 74% 50%;
+  --rj-page-grad: linear-gradient(178deg, #eefaf3 0%, #eefaf5 35%, #f1f9f4 65%, #f3f8f1 100%);
+  --rj-glow: radial-gradient(44% 38% at 16% 10%, rgba(52, 211, 153, 0.14), transparent 64%),
+    radial-gradient(40% 34% at 86% 22%, rgba(45, 212, 191, 0.12), transparent 66%),
+    radial-gradient(48% 42% at 70% 84%, rgba(16, 185, 129, 0.12), transparent 64%),
+    radial-gradient(34% 30% at 6% 74%, rgba(52, 211, 153, 0.1), transparent 68%);
+}
+
+:root[data-rj-theme="sunset"] {
+  --rj-indigo: #f59e0b;
+  --rj-coral: #fb7185;
+  --rj-grad: linear-gradient(120deg, #fcd34d 0%, #fb923c 45%, #fb7185 100%);
+  --rj-grad-text: linear-gradient(120deg, #fcd34d 0%, #fb923c 45%, #fb7185 100%);
+  --primary: 24 94% 60%;
+  --ring: 22 92% 66%;
+  --rj-page-grad: linear-gradient(178deg, #2c2117 0%, #312419 30%, #38281c 55%, #30231b 78%, #271d16 100%);
+  --rj-glow: radial-gradient(44% 38% at 16% 10%, rgba(251, 146, 60, 0.28), transparent 64%),
+    radial-gradient(40% 34% at 86% 22%, rgba(244, 114, 182, 0.16), transparent 66%),
+    radial-gradient(48% 42% at 70% 84%, rgba(253, 211, 77, 0.22), transparent 64%),
+    radial-gradient(34% 30% at 6% 74%, rgba(251, 113, 133, 0.14), transparent 68%);
+}
+html.light[data-rj-theme="sunset"] {
+  --rj-grad: linear-gradient(120deg, #b45309 0%, #c2410c 45%, #be123c 100%);
+  --rj-grad-text: linear-gradient(120deg, #b45309 0%, #c2410c 45%, #be123c 100%);
+  --primary: 24 92% 52%;
+  --ring: 22 92% 58%;
+  --rj-page-grad: linear-gradient(178deg, #fdf6ec 0%, #fdf5ee 35%, #fdf3ee 65%, #fdf2ea 100%);
+  --rj-glow: radial-gradient(44% 38% at 16% 10%, rgba(251, 146, 60, 0.14), transparent 64%),
+    radial-gradient(40% 34% at 86% 22%, rgba(244, 114, 182, 0.12), transparent 66%),
+    radial-gradient(48% 42% at 70% 84%, rgba(253, 211, 77, 0.14), transparent 64%),
+    radial-gradient(34% 30% at 6% 74%, rgba(251, 113, 133, 0.1), transparent 68%);
+}
+
+:root[data-rj-theme="rose"] {
+  --rj-indigo: #ec4899;
+  --rj-coral: #f472b6;
+  --rj-grad: linear-gradient(120deg, #fbcfe8 0%, #f9a8d4 45%, #f472b6 100%);
+  --rj-grad-text: linear-gradient(120deg, #fbcfe8 0%, #f9a8d4 45%, #f472b6 100%);
+  --primary: 337 85% 70%;
+  --ring: 335 82% 72%;
+  --rj-page-grad: linear-gradient(178deg, #31202f 0%, #362233 30%, #3c2437 55%, #342030 78%, #2a1b28 100%);
+  --rj-glow: radial-gradient(44% 38% at 16% 10%, rgba(244, 114, 182, 0.3), transparent 64%),
+    radial-gradient(40% 34% at 86% 22%, rgba(249, 168, 212, 0.18), transparent 66%),
+    radial-gradient(48% 42% at 70% 84%, rgba(236, 72, 153, 0.2), transparent 64%),
+    radial-gradient(34% 30% at 6% 74%, rgba(244, 114, 182, 0.14), transparent 68%);
+}
+html.light[data-rj-theme="rose"] {
+  --rj-grad: linear-gradient(120deg, #be185d 0%, #9d174d 45%, #ad1457 100%);
+  --rj-grad-text: linear-gradient(120deg, #be185d 0%, #9d174d 45%, #ad1457 100%);
+  --primary: 337 82% 58%;
+  --ring: 335 80% 62%;
+  --rj-page-grad: linear-gradient(178deg, #fdf1f7 0%, #fdf2f7 35%, #fdf3f5 65%, #fdf3f1 100%);
+  --rj-glow: radial-gradient(44% 38% at 16% 10%, rgba(244, 114, 182, 0.14), transparent 64%),
+    radial-gradient(40% 34% at 86% 22%, rgba(249, 168, 212, 0.12), transparent 66%),
+    radial-gradient(48% 42% at 70% 84%, rgba(236, 72, 153, 0.12), transparent 64%),
+    radial-gradient(34% 30% at 6% 74%, rgba(244, 114, 182, 0.1), transparent 68%);
+}

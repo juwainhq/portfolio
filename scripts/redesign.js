@@ -30,6 +30,7 @@
       ],
     },
 
+    videos: [],
     gallery: [
       { src: "images/gallery/g-1.webp", alt: "Always The Best poster featuring silver sports cars", caption: "Always The Best — Poster Series", w: 900, h: 1125 },
       { src: "images/gallery/g-2.webp", alt: "3607 night runners poster with white sports car", caption: "3607 — Night Runners", w: 900, h: 1125 },
@@ -170,6 +171,14 @@
   };
 
   /* Admin panel overrides — config.rj written by /portfolio/admin.html. */
+  function applyRjTheme(v) {
+    // Admin → Theme picks an accent family; "original" (or empty) clears it.
+    var root = document.documentElement;
+    var t = v || "original";
+    if (t === "original") root.removeAttribute("data-rj-theme");
+    else root.setAttribute("data-rj-theme", t);
+  }
+
   function applyRjConfig() {
     try {
       var raw = window.localStorage.getItem("site-config-v2");
@@ -216,6 +225,8 @@
           CONFIG.repos.items = rj.repos.items;
         }
       }
+      if (Array.isArray(rj.videos)) CONFIG.videos = rj.videos;
+      applyRjTheme(rj.theme);
     } catch (e) {
       /* bad cache — keep built-in defaults */
     }
@@ -1171,8 +1182,103 @@
   }
 
   /* ======================= EXTRAS (merged section) ======================= */
-  /* One section grouping the three side-content blocks: the photo gallery,
-     the GitHub repositories and the Off Course watchlist rail. */
+  /* One section grouping the side-content blocks: the photo gallery, the
+     vertical videos, the GitHub repositories and the Off Course rail. */
+
+  function videosBlockHtml() {
+    var vids = CONFIG.videos || [];
+    if (!vids.length) return "";
+    var cards = vids
+      .map(function (v, i) {
+        var note = v.note ? '<span class="rj-vid__note">' + v.note + "</span>" : "";
+        return (
+          '<div class="rj-vid rj-reveal" style="--rj-delay:' +
+          (i % 6) * 70 +
+          'ms">' +
+          '<div class="rj-vid__frame">' +
+          '<video src="' +
+          v.src +
+          '" muted playsinline loop preload="metadata" aria-label="' +
+          (v.title || "Vertical video") +
+          '"></video>' +
+          '<span class="rj-vid__badge" aria-hidden="true">\u25b6</span>' +
+          "</div>" +
+          '<div class="rj-vid__meta">' +
+          '<span class="rj-vid__title">' +
+          (v.title || "Untitled clip") +
+          "</span>" +
+          note +
+          "</div></div>"
+        );
+      })
+      .join("");
+    return (
+      '<div class="rj-xblock" id="rj-x-videos">' +
+      '<div class="rj-xblock__head rj-reveal">' +
+      '<span class="rj-eyebrow">Videos</span>' +
+      '<h3 class="rj-xblock__title font-display">Quick takes.</h3>' +
+      '<p class="rj-xblock__sub">Vertical clips \u2014 reels, shorts and one-take moments, best watched full-screen.</p>' +
+      "</div>" +
+      '<div class="rj-vids">' +
+      cards +
+      "</div></div>"
+    );
+  }
+
+  function wireVideoCards(root) {
+    var cards = (root || document).querySelectorAll(".rj-vid");
+    for (var i = 0; i < cards.length; i++) {
+      (function (card) {
+        if (card.getAttribute("data-rj-vid-wired")) return;
+        card.setAttribute("data-rj-vid-wired", "");
+        var vid = card.querySelector("video");
+        if (!vid) return;
+        var badge = card.querySelector(".rj-vid__badge");
+        var play = function () {
+          var p = vid.play();
+          if (p && p.catch) p.catch(function () {});
+          if (badge) badge.classList.add("is-hidden");
+        };
+        var stop = function () {
+          vid.pause();
+          if (badge) badge.classList.remove("is-hidden");
+        };
+        card.addEventListener("mouseenter", play);
+        card.addEventListener("mouseleave", stop);
+        card.addEventListener("click", function () {
+          if (vid.paused) play();
+          else stop();
+        });
+      })(cards[i]);
+    }
+  }
+
+  // Config can land after init (React caches Supabase late) — drop the
+  // Videos block into an already-built Extras section when it shows up.
+  function syncVideosBlock() {
+    if (!CONFIG.videos || !CONFIG.videos.length) return;
+    var sec = document.getElementById("rj-extras");
+    if (!sec || sec.querySelector("#rj-x-videos")) return;
+    var html = videosBlockHtml();
+    if (!html) return;
+    var wrap = document.createElement("div");
+    wrap.innerHTML = html;
+    var block = wrap.firstChild;
+    var container = sec.querySelector(".rj-container");
+    if (!container) return;
+    var photos = sec.querySelector("#rj-x-photos");
+    var github = sec.querySelector("#rj-x-github");
+    if (photos && photos.parentNode === container) container.insertBefore(block, photos.nextSibling);
+    else if (github && github.parentNode === container) container.insertBefore(block, github);
+    else container.appendChild(block);
+    // Reveals were already armed for the original nodes — show these now.
+    var rev = block.querySelectorAll(".rj-reveal");
+    for (var i = 0; i < rev.length; i++) {
+      rev[i].style.animation = "none";
+      rev[i].style.opacity = "1";
+    }
+    wireVideoCards(block);
+  }
 
   function ensureExtras() {
     if (document.getElementById("rj-extras")) return;
@@ -1198,6 +1304,7 @@
         '<div class="rj-gallery">' + gallery + "</div>" +
         "</div>";
     }
+    blocks += videosBlockHtml();
     if (repoItems.length) {
       blocks +=
         '<div class="rj-xblock" id="rj-x-github">' +
@@ -1251,6 +1358,7 @@
       blocks +
       "</div>";
     anchor.parentNode.insertBefore(sec, anchor);
+    wireVideoCards(sec);
 
     // Drag-to-scroll the rail (mouse + touch are native).
     var rail = sec.querySelector(".rj-watchlist__rail");
@@ -1568,6 +1676,8 @@
       if (e.key === "site-config-v2" || e.key === "site-config-v1") {
         applySectionOrder();
         ensureNav();
+        applyRjConfig();
+        syncVideosBlock();
       }
     });
   }
@@ -1652,7 +1762,9 @@
     ensureNav();
     // Config can land late (React caches Supabase into localStorage) —
     // re-sync the header link so a stale cached navLinks never wins.
-    [700, 1800, 3500].forEach(function (t) { setTimeout(ensureNav, t); });
+    [700, 1800, 3500].forEach(function (t) {
+      setTimeout(function () { ensureNav(); applyRjConfig(); syncVideosBlock(); }, t);
+    });
     ensureSocials();
     ensureMarquee();
     ensureStats();

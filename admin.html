@@ -378,6 +378,15 @@
   .upprev { display: flex; align-items: center; gap: 12px; margin-top: 12px; }
   .upprev[hidden] { display: none; }
   .upprev img { max-height: 96px; max-width: 160px; object-fit: cover; border-radius: 8px; border: 1px solid rgba(246, 246, 253, 0.14); }
+  .upprev video { height: 96px; width: 54px; object-fit: cover; border-radius: 8px; border: 1px solid rgba(246, 246, 253, 0.14); background: rgba(0, 0, 0, 0.35); }
+  .theme-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(148px, 1fr)); gap: 12px; }
+  .theme-card { display: flex; flex-direction: column; gap: 8px; padding: 10px; border-radius: 12px; border: 1px solid rgba(246, 246, 253, 0.14); background: rgba(246, 246, 253, 0.04); cursor: pointer; text-align: left; transition: border-color 0.2s ease, transform 0.2s ease; }
+  .theme-card:hover { border-color: rgba(246, 246, 253, 0.34); }
+  .theme-card.is-on { border-color: #a78bfa; box-shadow: 0 0 0 1px #a78bfa; }
+  .theme-card__sws { display: flex; flex-direction: column; gap: 4px; }
+  .theme-card__sw { display: block; height: 22px; border-radius: 6px; }
+  .theme-card__sw--light { border: 1px solid rgba(20, 20, 34, 0.12); }
+  .theme-card__name { font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: rgba(246, 246, 253, 0.85); }
   .upprev span { font-size: 11px; color: rgba(246, 246, 253, 0.55); word-break: break-all; }
   .uprow { display: flex; align-items: center; gap: 12px; margin-top: 14px; flex-wrap: wrap; }
   .upgo { pointer-events: auto; }
@@ -473,6 +482,8 @@
   ];
 
   var RJ_DEFAULTS = {
+    theme: "original",
+    videos: [],
     about: {
       portrait: "images/gallery/portrait.webp",
       portraitAlt: "Portrait of Juwain Haque",
@@ -575,6 +586,9 @@
       { p: "location", label: "Location", type: "text" },
       { p: "favicon", label: "Favicon URL", type: "url" }
     ]},
+    { id: "theme", ico: "◐", label: "Theme", lede: "Accent theme for the whole site — the original Soft Indigo look plus four alternatives. Every theme covers both dark and light mode; Publish to apply it everywhere.", fields: [
+      { p: "__themes", type: "themes" }
+    ]},
     { id: "hero", ico: "◆", label: "Hero", lede: "Status line, call-to-action and the corner meta lines.", fields: [
       { p: "heroStatusText", label: "Status line", type: "text", hint: "Top-left availability/status text" },
       { p: "heroButtonText", label: "Button label", type: "text" },
@@ -636,6 +650,14 @@
     ]},
     { id: "upload", ico: "⬆", label: "Upload", lede: "Drop a photo in — it is compressed to webp (max 1600px, under 500KB), stored in Supabase, and added straight to the section you pick. Publish to push it live.", fields: [
       { p: "__uploader", type: "uploader" }
+    ]},
+    { id: "videos", ico: "▮", label: "Videos", lede: "Vertical videos for the Extras section — upload MP4 or WebM (9:16 works best, up to 50 MB each). They land in a scrollable rail right after the photo gallery. Publish to push live.", fields: [
+      { p: "rj.videos", label: "Videos", type: "list", rowFields: [
+        { k: "title", label: "Title", type: "text" },
+        { k: "src", label: "Video URL", type: "url" },
+        { k: "note", label: "Caption (optional)", type: "text" }
+      ]},
+      { p: "__videoUploader", type: "videoUploader" }
     ]},
     { id: "watchlist", ico: "▶", label: "Off Course", lede: "The Off Course watchlist rail — mirrors juwainhq.github.io/watchlist.", fields: [
       { p: "rj.watchlist.count", label: "Collection count", type: "text", hint: "e.g. 43" },
@@ -958,6 +980,8 @@
      Supabase Storage (project-images bucket, authenticated insert) ->
      inserted straight into the chosen config list. Publish pushes it live. */
   var pendingFile = null;
+  var pendingVidFile = null;
+  var pendingVidUrl = null;
   var pendingUrl = null;
 
   function renderUploader() {
@@ -1132,6 +1156,114 @@
       });
   }
 
+  /* ---------------- vertical video uploader ---------------- */
+  function renderVideoUploader() {
+    return (
+      '<div class="group"><div class="ghead"><h3>Upload a vertical video</h3></div>' +
+      '<div class="updrop" id="vidDrop">' +
+      '<input type="file" id="vidFile" accept="video/mp4,video/webm,video/quicktime,video/*" />' +
+      '<p class="uphint">Drop a vertical video here, or pick one above · MP4/WebM · up to 50 MB · added to the Videos rail</p>' +
+      "</div>" +
+      '<div class="upprev" id="vidPrev" hidden><video muted playsinline></video><span id="vidInfo"></span></div>' +
+      '<div class="uprow"><button type="button" class="mini upgo" data-act="vidgo" id="vidGo" disabled>Upload video</button>' +
+      '<span class="upmsg" id="vidMsg"></span></div>' +
+      "</div>"
+    );
+  }
+
+  function previewVideo(file) {
+    if (!file) return;
+    var msg = $("vidMsg");
+    if (!/^video\//.test(file.type)) {
+      msg.textContent = "Please choose a video file.";
+      msg.className = "upmsg err";
+      return;
+    }
+    if (file.size > 50 * 1024 * 1024) {
+      msg.textContent = "That video is over 50 MB — trim it or export at a lower bitrate.";
+      msg.className = "upmsg err";
+      return;
+    }
+    pendingVidFile = file;
+    if (pendingVidUrl) URL.revokeObjectURL(pendingVidUrl);
+    pendingVidUrl = URL.createObjectURL(file);
+    var prev = $("vidPrev");
+    prev.querySelector("video").src = pendingVidUrl;
+    $("vidInfo").textContent = file.name + " · " + (file.size / (1024 * 1024)).toFixed(1) + " MB";
+    prev.hidden = false;
+    $("vidGo").disabled = false;
+    msg.textContent = "";
+    msg.className = "upmsg";
+  }
+
+  function doVideoUpload() {
+    if (!pendingVidFile) return;
+    var file = pendingVidFile;
+    var go = $("vidGo");
+    var msg = $("vidMsg");
+    go.disabled = true;
+    msg.className = "upmsg";
+    msg.textContent = "Uploading…";
+    var ext = (file.name.match(/\.[a-z0-9]+$/i) || [".mp4"])[0].toLowerCase();
+    var path = "videos/" + Date.now() + "-" + slugify(file.name) + ext;
+    storageUpload(path, file)
+      .then(function (url) {
+        ensureRjPath("rj.videos");
+        var list = getPath("rj.videos");
+        if (!Array.isArray(list)) list = [];
+        var title = file.name
+          .replace(/\.[a-z0-9]+$/i, "")
+          .replace(/[-_]+/g, " ")
+          .replace(/\s+/g, " ")
+          .trim();
+        list.push({ title: title || "Vertical video", src: url, note: "" });
+        setPath("rj.videos", list);
+        markDirty("videos");
+        pendingVidFile = null;
+        renderEditor();
+        var m2 = $("vidMsg");
+        if (m2) {
+          m2.className = "upmsg ok";
+          m2.textContent = "\u2713 Added to Videos — press Publish to push it live";
+        }
+        toast("Uploaded · Videos");
+      })
+      .catch(function (e) {
+        msg.className = "upmsg err";
+        msg.textContent = "Upload failed: " + (e && e.message ? e.message : e);
+        toast("Upload failed", true);
+        go.disabled = false;
+      });
+  }
+
+  /* ---------------- theme picker ---------------- */
+  var THEMES = [
+    { id: "original", name: "Original", dark: "#8fa0ff,#a78bfa,#f472b6", light: "#4f46e5,#6d28d9,#ad1457" },
+    { id: "ocean", name: "Ocean", dark: "#8fd3ff,#5ec8f5,#45e0d4", light: "#075985,#0369a1,#0f766e" },
+    { id: "emerald", name: "Emerald", dark: "#6ee7b7,#34d399,#2dd4bf", light: "#047857,#065f46,#0f766e" },
+    { id: "sunset", name: "Sunset", dark: "#fcd34d,#fb923c,#fb7185", light: "#b45309,#c2410c,#be123c" },
+    { id: "rose", name: "Rose", dark: "#fbcfe8,#f9a8d4,#f472b6", light: "#be185d,#9d174d,#ad1457" }
+  ];
+
+  function renderThemePicker() {
+    var cur = getPath("rj.theme") || "original";
+    var html = '<div class="group"><div class="ghead"><h3>Site theme</h3></div>' +
+      '<p class="lede" style="margin:0 0 14px">Two strips per theme: dark mode on top, light mode below. The original Soft Indigo look stays available as-is.</p>' +
+      '<div class="theme-grid">';
+    THEMES.forEach(function (t) {
+      html +=
+        '<button type="button" class="theme-card' + (cur === t.id ? " is-on" : "") + '" data-act="theme" data-theme="' + t.id + '" aria-pressed="' + (cur === t.id ? "true" : "false") + '">' +
+        '<span class="theme-card__sws">' +
+        '<span class="theme-card__sw" style="background:linear-gradient(120deg,' + t.dark + ')"></span>' +
+        '<span class="theme-card__sw theme-card__sw--light" style="background:linear-gradient(120deg,' + t.light + ')"></span>' +
+        "</span>" +
+        '<span class="theme-card__name">' + t.name + "</span>" +
+        "</button>";
+    });
+    html += "</div></div>";
+    return html;
+  }
+
   /* ================= tabs & editor ================= */
   function renderTabs() {
     var html = "";
@@ -1150,7 +1282,7 @@
   function renderEditor() {
     var tab = currentTab();
     var html = "<h1>" + esc(tab.label) + '</h1><p class="lede">' + esc(tab.lede || "") + "</p>";
-    var simple = tab.fields.filter(function (f) { return f.type !== "list" && f.type !== "tuplelist" && f.type !== "lineslist" && f.type !== "sections" && f.type !== "uploader"; });
+    var simple = tab.fields.filter(function (f) { return f.type !== "list" && f.type !== "tuplelist" && f.type !== "lineslist" && f.type !== "sections" && f.type !== "uploader" && f.type !== "videoUploader" && f.type !== "themes"; });
     var lists = tab.fields.filter(function (f) { return f.type === "list" || f.type === "tuplelist" || f.type === "lineslist" || f.type === "sections"; });
 
     if (simple.length) {
@@ -1179,6 +1311,8 @@
     });
     tab.fields.forEach(function (f) {
       if (f.type === "uploader") html += renderUploader(f);
+      else if (f.type === "videoUploader") html += renderVideoUploader(f);
+      else if (f.type === "themes") html += renderThemePicker(f);
     });
 
     $("editor").innerHTML = html;
@@ -1426,26 +1560,29 @@
       if (fi) fi.click();
     } else if (act === "upgo") {
       doUpload();
+    } else if (act === "vidgo") {
+      doVideoUpload();
     }
   });
   $("editor").addEventListener("change", function (e) {
     if (e.target && e.target.id === "upFile") previewUpload(e.target.files && e.target.files[0]);
+    if (e.target && e.target.id === "vidFile") previewVideo(e.target.files && e.target.files[0]);
   });
   $("editor").addEventListener("dragover", function (e) {
-    var d = e.target.closest ? e.target.closest("#upDrop") : null;
+    var d = e.target.closest ? e.target.closest("#upDrop, #vidDrop") : null;
     if (d) { e.preventDefault(); d.classList.add("over"); }
   });
   $("editor").addEventListener("dragleave", function (e) {
-    var d = e.target.closest ? e.target.closest("#upDrop") : null;
+    var d = e.target.closest ? e.target.closest("#upDrop, #vidDrop") : null;
     if (d && (!e.relatedTarget || !d.contains(e.relatedTarget))) d.classList.remove("over");
   });
   $("editor").addEventListener("drop", function (e) {
-    var d = e.target.closest ? e.target.closest("#upDrop") : null;
+    var d = e.target.closest ? e.target.closest("#upDrop, #vidDrop") : null;
     if (!d) return;
     e.preventDefault();
     d.classList.remove("over");
     var f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
-    if (f) previewUpload(f);
+    if (f) { if (d.id === "vidDrop") previewVideo(f); else previewUpload(f); }
   });
 
   $("tabs").addEventListener("click", function (e) {
@@ -1486,6 +1623,12 @@
     var act = btn.getAttribute("data-act");
     var path = btn.getAttribute("data-path");
 
+    if (act === "theme") {
+      setPath("rj.theme", btn.getAttribute("data-theme") || "original");
+      markDirty("theme");
+      renderEditor();
+      return;
+    }
     if (act === "add") {
       var kind = btn.getAttribute("data-kind");
       var list = getPath(path) || [];
