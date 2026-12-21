@@ -387,6 +387,10 @@
   .theme-card__sw { display: block; height: 22px; border-radius: 6px; }
   .theme-card__sw--light { border: 1px solid rgba(20, 20, 34, 0.12); }
   .theme-card__name { font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: rgba(246, 246, 253, 0.85); }
+  #dropOverlay { position: fixed; inset: 0; z-index: 120; display: grid; place-items: center; background: rgba(12, 12, 24, 0.6); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); pointer-events: none; }
+  #dropOverlay[hidden] { display: none; }
+  .dropcard { padding: 22px 34px; border-radius: 14px; border: 2px dashed rgba(167, 139, 250, 0.9); background: rgba(24, 24, 44, 0.92); color: rgba(246, 246, 253, 0.95); font-size: 15px; letter-spacing: 0.02em; text-align: center; box-shadow: 0 18px 50px rgba(0, 0, 0, 0.45); }
+  .dropcard b { color: #c4b5fd; }
   .upprev span { font-size: 11px; color: rgba(246, 246, 253, 0.55); word-break: break-all; }
   .uprow { display: flex; align-items: center; gap: 12px; margin-top: 14px; flex-wrap: wrap; }
   .upgo { pointer-events: auto; }
@@ -596,7 +600,7 @@
       { p: "heroTopRight", label: "Top-right lines", type: "lines", hint: "One line per row — established + clock" },
       { p: "heroBottomLeft", label: "Bottom-left lines", type: "lines", hint: "One line per row" }
     ]},
-    { id: "about", ico: "☰", label: "About", lede: "About statement, status and the quick-facts list.", fields: [
+    { id: "about", ico: "☰", label: "About", lede: "About statement, status and the quick-facts list. Drag & drop a photo anywhere on this tab to replace the portrait.", fields: [
       { p: "aboutHeading", label: "Heading", type: "textarea" },
       { p: "aboutBody", label: "Body", type: "textarea" },
       { p: "aboutStatusText", label: "Status text", type: "text" },
@@ -631,14 +635,14 @@
       { p: "services", label: "Services", type: "list",
         rowFields: [{ k: "number", label: "Number", type: "text" }, { k: "title", label: "Title", type: "text" }, { k: "description", label: "Description", type: "textarea" }] }
     ]},
-    { id: "work", ico: "▦", label: "Work", lede: "Archive heading, projects and the “How I Work” steps.", fields: [
+    { id: "work", ico: "▦", label: "Work", lede: "Archive heading, projects and the “How I Work” steps. Drag & drop a photo anywhere on this tab to add it as a project image.", fields: [
       { p: "workHeading", label: "Section heading", type: "text" },
       { p: "workFooterNote", label: "Archive meta note", type: "text" },
       { p: "projects", label: "Projects", type: "list", autoFields: true },
       { p: "howIWorkHeading", label: "How I Work heading", type: "text" },
       { p: "howIWorkSteps", label: "How I Work steps", type: "list", autoFields: true }
     ]},
-    { id: "photos", ico: "▣", label: "Photos", lede: "Gallery images with captions (the lightbox set).", fields: [
+    { id: "photos", ico: "▣", label: "Photos", lede: "Gallery images with captions (the lightbox set). Tip: drag & drop an image anywhere on this tab to upload it straight here.", fields: [
       { p: "rj.gallery", label: "Gallery", type: "list",
         rowFields: [
           { k: "src", label: "Image", type: "url" },
@@ -651,7 +655,7 @@
     { id: "upload", ico: "⬆", label: "Upload", lede: "Drop a photo in — it is compressed to webp (max 1600px, under 500KB), stored in Supabase, and added straight to the section you pick. Publish to push it live.", fields: [
       { p: "__uploader", type: "uploader" }
     ]},
-    { id: "videos", ico: "▮", label: "Videos", lede: "Vertical videos for the Extras section — upload MP4 or WebM (9:16 works best, up to 50 MB each). They land in a scrollable rail right after the photo gallery. Publish to push live.", fields: [
+    { id: "videos", ico: "▮", label: "Videos", lede: "Vertical videos for the Extras section — drop an MP4 or WebM anywhere on this tab (9:16 works best, up to 50 MB each). They land in a grid right after the photo gallery. Publish to push live.", fields: [
       { p: "rj.videos", label: "Videos", type: "list", rowFields: [
         { k: "title", label: "Title", type: "text" },
         { k: "src", label: "Video URL", type: "url" },
@@ -685,7 +689,7 @@
           { k: "desc", label: "Description", type: "textarea" }
         ] }
     ]},
-    { id: "instagram", ico: "◎", label: "Instagram", lede: "Handle, profile URL and the six feed tiles.", fields: [
+    { id: "instagram", ico: "◎", label: "Instagram", lede: "Handle, profile URL and the six feed tiles. Drag & drop an image anywhere on this tab to add a tile.", fields: [
       { p: "rj.instagram.handle", label: "Handle", type: "text" },
       { p: "rj.instagram.url", label: "Profile URL", type: "url" },
       { p: "rj.instagram.posts", label: "Feed tiles", type: "list",
@@ -1263,6 +1267,164 @@
     html += "</div></div>";
     return html;
   }
+
+  /* ---------------- drag & drop anywhere media lives ---------------- */
+  function prettyName(name) {
+    return String(name || "file")
+      .replace(/\.[a-z0-9]+$/i, "")
+      .replace(/[-_]+/g, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+  }
+
+  function mediaTargetFor(tabId, type) {
+    // Videos are welcome on every tab — they always land in the rail.
+    if (/^video\//.test(type || "")) return { kind: "video", tab: "videos", label: "Videos rail" };
+    if (!/^image\//.test(type || "")) return null;
+    if (tabId === "photos") return { kind: "image", tab: "photos", label: "Photos gallery" };
+    if (tabId === "instagram") return { kind: "image", tab: "instagram", label: "Instagram feed" };
+    if (tabId === "about") return { kind: "image", tab: "about", label: "About portrait" };
+    if (tabId === "work") return { kind: "image", tab: "work", label: "Work project" };
+    if (tabId === "upload") {
+      var sel = $("upDest");
+      var d = sel ? sel.value : "gallery";
+      return {
+        kind: "image",
+        tab: d === "instagram" ? "instagram" : d === "portrait" ? "about" : "photos",
+        label: sel ? sel.selectedOptions[0].text : "Photos gallery",
+      };
+    }
+    return null;
+  }
+
+  var dropBusy = false;
+
+  function ensureDropOverlay() {
+    var ov = $("dropOverlay");
+    if (ov) return ov;
+    ov = document.createElement("div");
+    ov.id = "dropOverlay";
+    ov.hidden = true;
+    ov.innerHTML = '<div class="dropcard">Drop to upload &rarr; <b>Photos gallery</b></div>';
+    document.body.appendChild(ov);
+    return ov;
+  }
+
+  function showDropOverlay(label, status) {
+    var ov = ensureDropOverlay();
+    var b = ov.querySelector("b");
+    if (b) b.textContent = status || label || "";
+    ov.hidden = false;
+  }
+
+  function hideDropOverlay() {
+    var ov = $("dropOverlay");
+    if (ov) ov.hidden = true;
+  }
+
+  function hasFiles(e) {
+    var dt = e.dataTransfer;
+    if (!dt || !dt.types) return false;
+    for (var i = 0; i < dt.types.length; i++) if (dt.types[i] === "Files") return true;
+    return false;
+  }
+
+  function quickUpload(target, file) {
+    if (!target || !file) return;
+    if (dropBusy) { toast("Still uploading…"); return; }
+    dropBusy = true;
+    var done = function () { dropBusy = false; hideDropOverlay(); };
+
+    if (target.kind === "video") {
+      if (!/^video\//.test(file.type)) { toast("Please choose a video file", true); done(); return; }
+      if (file.size > 50 * 1024 * 1024) { toast("That video is over 50 MB", true); done(); return; }
+      var vext = (file.name.match(/\.[a-z0-9]+$/i) || [".mp4"])[0].toLowerCase();
+      var vpath = "videos/" + Date.now() + "-" + slugify(file.name) + vext;
+      showDropOverlay("", "Uploading video…");
+      storageUpload(vpath, file)
+        .then(function (url) {
+          ensureRjPath("rj.videos");
+          var list = getPath("rj.videos");
+          if (!Array.isArray(list)) list = [];
+          list.push({ title: prettyName(file.name) || "Vertical video", src: url, note: "" });
+          setPath("rj.videos", list);
+          markDirty("videos");
+          renderEditor();
+          toast("Uploaded · Videos rail");
+        })
+        .catch(function (e) { toast("Upload failed: " + (e && e.message ? e.message : e), true); })
+        .then(done);
+      return;
+    }
+
+    if (!/^image\//.test(file.type)) { toast("Please choose an image file", true); done(); return; }
+    showDropOverlay("", "Compressing…");
+    compressImage(file)
+      .then(function (out) {
+        showDropOverlay("", "Uploading…");
+        var ipath = "photos/" + Date.now() + "-" + slugify(file.name) + ".webp";
+        return storageUpload(ipath, out.blob).then(function (url) { return { url: url, out: out }; });
+      })
+      .then(function (r) {
+        var url = r.url;
+        var out = r.out;
+        var name = prettyName(file.name) || "Uploaded photo";
+        if (target.tab === "photos") {
+          ensureRjPath("rj.gallery");
+          var g = getPath("rj.gallery");
+          if (!Array.isArray(g)) g = [];
+          g.push({ src: url, alt: name, caption: name, w: out.w, h: out.h });
+          setPath("rj.gallery", g);
+          markDirty("photos");
+        } else if (target.tab === "instagram") {
+          ensureRjPath("rj.instagram.posts");
+          var p = getPath("rj.instagram.posts");
+          if (!Array.isArray(p)) p = [];
+          p.push({ src: url, alt: name, href: "" });
+          setPath("rj.instagram.posts", p);
+          markDirty("instagram");
+        } else if (target.tab === "about") {
+          ensureRjPath("rj.about.portrait");
+          setPath("rj.about.portrait", url);
+          setPath("rj.about.portraitAlt", name);
+          markDirty("about");
+        } else if (target.tab === "work") {
+          var pr = getPath("projects");
+          if (!Array.isArray(pr)) pr = [];
+          pr.push({ title: name, category: "", image: url });
+          setPath("projects", pr);
+          markDirty("work");
+        }
+        renderEditor();
+        toast("Uploaded · " + target.label);
+      })
+      .catch(function (e) { toast("Upload failed: " + (e && e.message ? e.message : e), true); })
+      .then(done);
+  }
+
+  document.addEventListener("dragover", function (e) {
+    if (!hasFiles(e)) return;
+    if (e.target.closest && e.target.closest("#upDrop, #vidDrop")) return; // local zones handle themselves
+    var type = (e.dataTransfer.items && e.dataTransfer.items[0] && e.dataTransfer.items[0].type) || "";
+    var t = mediaTargetFor(state.tab, type);
+    if (!t) { hideDropOverlay(); return; }
+    e.preventDefault();
+    showDropOverlay(t.label);
+  });
+  document.addEventListener("dragleave", function (e) {
+    if (e.relatedTarget == null) hideDropOverlay();
+  });
+  document.addEventListener("drop", function (e) {
+    if (!hasFiles(e)) return;
+    if (e.target.closest && e.target.closest("#upDrop, #vidDrop")) return;
+    var file = e.dataTransfer.files && e.dataTransfer.files[0];
+    if (!file) return;
+    var t = mediaTargetFor(state.tab, file.type);
+    if (!t) return;
+    e.preventDefault();
+    hideDropOverlay();
+    quickUpload(t, file);
+  });
 
   /* ================= tabs & editor ================= */
   function renderTabs() {

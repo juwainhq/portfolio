@@ -1997,20 +1997,18 @@ header.rj-scrolled {
 }
 
 /* ===================== VERTICAL VIDEOS (Extras block) =================== */
-/* A horizontal rail of 9:16 clips inside #rj-extras — hover plays (muted),
-   click toggles; preload=metadata keeps the page light until asked. */
+/* A width-filling grid of 9:16 clips inside #rj-extras — auto-fit stretches
+   the row so any count lines up with the blocks around it (cards cap at
+   420px so one or two videos never balloon); hover plays (muted), click
+   toggles; preload=metadata keeps the page light until asked. */
 .rj-vids {
-  display: flex;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 160px), min(420px, 100%)));
+  justify-content: start;
   gap: clamp(0.9rem, 1.6vw, 1.4rem);
-  overflow-x: auto;
-  padding-bottom: 0.5rem;
-  scroll-snap-type: x proximity;
-  -webkit-overflow-scrolling: touch;
-  scrollbar-width: thin;
 }
 .rj-vid {
-  flex: 0 0 clamp(178px, 19vw, 248px);
-  scroll-snap-align: start;
+  min-width: 0;
 }
 .rj-vid__frame {
   position: relative;
