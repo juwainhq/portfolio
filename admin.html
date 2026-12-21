@@ -364,6 +364,27 @@
       border-left: 0;
     }
   }
+  /* ---- photo uploader ---- */
+  .updrop {
+    border: 1.5px dashed rgba(246, 246, 253, 0.28);
+    border-radius: 10px;
+    padding: 20px 16px;
+    text-align: center;
+    transition: border-color 0.2s ease, background 0.2s ease;
+  }
+  .updrop.over { border-color: #8fa0ff; background: rgba(143, 160, 255, 0.08); }
+  .updrop input[type="file"] { max-width: 100%; color: rgba(246, 246, 253, 0.7); font-size: 12px; }
+  .uphint { margin: 10px 0 0; font-size: 11px; letter-spacing: 0.04em; color: rgba(246, 246, 253, 0.45); }
+  .upprev { display: flex; align-items: center; gap: 12px; margin-top: 12px; }
+  .upprev[hidden] { display: none; }
+  .upprev img { max-height: 96px; max-width: 160px; object-fit: cover; border-radius: 8px; border: 1px solid rgba(246, 246, 253, 0.14); }
+  .upprev span { font-size: 11px; color: rgba(246, 246, 253, 0.55); word-break: break-all; }
+  .uprow { display: flex; align-items: center; gap: 12px; margin-top: 14px; flex-wrap: wrap; }
+  .upgo { pointer-events: auto; }
+  .upgo:disabled { opacity: 0.4; cursor: not-allowed; }
+  .upmsg { font-size: 12px; color: rgba(246, 246, 253, 0.6); }
+  .upmsg.ok { color: #a5b4fc; }
+  .upmsg.err { color: #fca5a5; }
 </style>
 </head>
 <body>
@@ -614,6 +635,9 @@
           { k: "w", label: "Width", type: "num" },
           { k: "h", label: "Height", type: "num" }
         ] }
+    ]},
+    { id: "upload", ico: "⬆", label: "Upload", lede: "Drop a photo in — it is compressed to webp (max 1600px, under 500KB), stored in Supabase, and added straight to the section you pick. Publish to push it live.", fields: [
+      { p: "__uploader", type: "uploader" }
     ]},
     { id: "watchlist", ico: "▶", label: "Intermission", lede: "The watchlist rail — mirrors juwainhq.github.io/watchlist.", fields: [
       { p: "rj.watchlist.count", label: "Collection count", type: "text", hint: "e.g. 43" },
@@ -931,6 +955,185 @@
     return html;
   }
 
+  /* ================= photo uploader ================= */
+  /* Drop a photo -> client-side webp compression (<=1600px, <=500KB) ->
+     Supabase Storage (project-images bucket, authenticated insert) ->
+     inserted straight into the chosen config list. Publish pushes it live. */
+  var pendingFile = null;
+  var pendingUrl = null;
+
+  function renderUploader() {
+    return (
+      '<div class="group"><div class="ghead"><h3>Upload a photo</h3></div>' +
+      '<div class="field"><label for="upDest">Add it to</label>' +
+      '<select id="upDest">' +
+      '<option value="gallery">Photos gallery (the lightbox grid)</option>' +
+      '<option value="instagram">Instagram feed tile</option>' +
+      '<option value="portrait">About portrait (replaces the current one)</option>' +
+      "</select></div>" +
+      '<div class="field"><label for="upCaption">Caption</label>' +
+      '<input type="text" id="upCaption" placeholder="Shown under the photo; also used as alt text" /></div>' +
+      '<div class="updrop" id="upDrop">' +
+      '<input type="file" id="upFile" accept="image/*" />' +
+      '<p class="uphint">Drop an image here, or pick one above · auto-compressed to webp · max 1600px · under 500KB</p>' +
+      "</div>" +
+      '<div class="upprev" id="upPrev" hidden><img alt="Preview" /><span id="upInfo"></span></div>' +
+      '<div class="uprow"><button type="button" class="mini upgo" data-act="upgo" id="upGo" disabled>Upload to site</button>' +
+      '<span class="upmsg" id="upMsg"></span></div>' +
+      "</div>"
+    );
+  }
+
+  function previewUpload(file) {
+    if (!file) return;
+    if (!/^image\//.test(file.type)) {
+      $("upMsg").textContent = "Please choose an image file.";
+      $("upMsg").className = "upmsg err";
+      return;
+    }
+    pendingFile = file;
+    if (pendingUrl) URL.revokeObjectURL(pendingUrl);
+    pendingUrl = URL.createObjectURL(file);
+    var prev = $("upPrev");
+    prev.querySelector("img").src = pendingUrl;
+    $("upInfo").textContent = file.name + " · " + Math.max(1, Math.round(file.size / 1024)) + " KB";
+    prev.hidden = false;
+    $("upGo").disabled = false;
+    $("upMsg").textContent = "";
+    $("upMsg").className = "upmsg";
+  }
+
+  function compressImage(file) {
+    return new Promise(function (resolve, reject) {
+      var url = URL.createObjectURL(file);
+      var img = new Image();
+      img.onload = function () {
+        URL.revokeObjectURL(url);
+        var maxEdge = 1600;
+        var baseScale = Math.min(1, maxEdge / Math.max(img.naturalWidth, img.naturalHeight));
+        var scale = baseScale;
+        var q = 0.85;
+        var tries = 0;
+        var canvas = document.createElement("canvas");
+        var ctx = canvas.getContext("2d");
+        var step = function () {
+          var w = Math.max(1, Math.round(img.naturalWidth * scale));
+          var h = Math.max(1, Math.round(img.naturalHeight * scale));
+          canvas.width = w;
+          canvas.height = h;
+          ctx.drawImage(img, 0, 0, w, h);
+          canvas.toBlob(
+            function (blob) {
+              tries++;
+              if (!blob) { reject(new Error("could not encode image")); return; }
+              if (blob.size <= 500 * 1024) { resolve({ blob: blob, w: w, h: h }); return; }
+              if (q > 0.55) { q -= 0.12; step(); return; }
+              if (scale > 0.45 && tries < 12) { scale *= 0.72; q = 0.82; step(); return; }
+              reject(new Error("image stays over 500KB even after compression"));
+            },
+            "image/webp",
+            q
+          );
+        };
+        step();
+      };
+      img.onerror = function () {
+        URL.revokeObjectURL(url);
+        reject(new Error("could not read that image"));
+      };
+      img.src = url;
+    });
+  }
+
+  function storageUpload(path, blob) {
+    var attempt = function (retried) {
+      return fetch(SUPA_URL + "/storage/v1/object/project-images/" + path, {
+        method: "POST",
+        headers: authHeaders({ "Content-Type": blob.type || "image/webp", "x-upsert": "true" }),
+        body: blob,
+      }).then(function (r) {
+        if (r.status === 401 && !retried) {
+          return refreshSession().then(function () { return attempt(true); });
+        }
+        if (!r.ok) {
+          return r.text().then(function (t) {
+            throw new Error("storage rejected the file (HTTP " + r.status + "): " + t.slice(0, 120));
+          });
+        }
+        return SUPA_URL + "/storage/v1/object/public/project-images/" + path;
+      });
+    };
+    return attempt(false);
+  }
+
+  function slugify(name) {
+    return (
+      String(name || "photo")
+        .replace(/\.[a-z0-9]+$/i, "")
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-+|-+$/g, "")
+        .slice(0, 40) || "photo"
+    );
+  }
+
+  function doUpload() {
+    if (!pendingFile) return;
+    var file = pendingFile;
+    var dest = $("upDest").value;
+    var caption = ($("upCaption").value || "").trim();
+    var go = $("upGo");
+    var msg = $("upMsg");
+    go.disabled = true;
+    msg.className = "upmsg";
+    msg.textContent = "Compressing…";
+    compressImage(file)
+      .then(function (out) {
+        msg.textContent = "Uploading…";
+        var path = "photos/" + Date.now() + "-" + slugify(file.name) + ".webp";
+        return storageUpload(path, out.blob).then(function (url) {
+          var destLabel;
+          if (dest === "gallery") {
+            ensureRjPath("rj.gallery");
+            var g = getPath("rj.gallery");
+            if (!Array.isArray(g)) g = [];
+            g.push({ src: url, alt: caption || "Uploaded photo", caption: caption || "Untitled photo", w: out.w, h: out.h });
+            setPath("rj.gallery", g);
+            markDirty("photos");
+            destLabel = "Photos gallery";
+          } else if (dest === "instagram") {
+            ensureRjPath("rj.instagram.posts");
+            var p = getPath("rj.instagram.posts");
+            if (!Array.isArray(p)) p = [];
+            p.push({ src: url, alt: caption || "Instagram post", href: "" });
+            setPath("rj.instagram.posts", p);
+            markDirty("instagram");
+            destLabel = "Instagram feed";
+          } else {
+            ensureRjPath("rj.about.portrait");
+            setPath("rj.about.portrait", url);
+            if (caption) setPath("rj.about.portraitAlt", caption);
+            markDirty("about");
+            destLabel = "About portrait";
+          }
+          msg.className = "upmsg ok";
+          msg.textContent = "\u2713 Added to " + destLabel + " — press Publish to push it live";
+          toast("Uploaded \u00b7 " + destLabel);
+          pendingFile = null;
+          var fi = $("upFile");
+          if (fi) fi.value = "";
+          var prev = $("upPrev");
+          if (prev) prev.hidden = true;
+        });
+      })
+      .catch(function (e) {
+        msg.className = "upmsg err";
+        msg.textContent = "Upload failed: " + (e && e.message ? e.message : e);
+        toast("Upload failed", true);
+        go.disabled = false;
+      });
+  }
+
   /* ================= tabs & editor ================= */
   function renderTabs() {
     var html = "";
@@ -949,7 +1152,7 @@
   function renderEditor() {
     var tab = currentTab();
     var html = "<h1>" + esc(tab.label) + '</h1><p class="lede">' + esc(tab.lede || "") + "</p>";
-    var simple = tab.fields.filter(function (f) { return f.type !== "list" && f.type !== "tuplelist" && f.type !== "lineslist" && f.type !== "sections"; });
+    var simple = tab.fields.filter(function (f) { return f.type !== "list" && f.type !== "tuplelist" && f.type !== "lineslist" && f.type !== "sections" && f.type !== "uploader"; });
     var lists = tab.fields.filter(function (f) { return f.type === "list" || f.type === "tuplelist" || f.type === "lineslist" || f.type === "sections"; });
 
     if (simple.length) {
@@ -975,6 +1178,9 @@
       else if (f.type === "tuplelist") html += renderList(f);
       else if (f.type === "lineslist") html += renderLinesList(f);
       else if (f.type === "sections") html += renderSections(f);
+    });
+    tab.fields.forEach(function (f) {
+      if (f.type === "uploader") html += renderUploader(f);
     });
 
     $("editor").innerHTML = html;
@@ -1212,6 +1418,38 @@
   function closeJson() { $("jsonModal").classList.remove("show"); jsonTarget = null; }
 
   /* ================= events ================= */
+  /* photo uploader events (delegated — the editor re-renders per tab) */
+  $("editor").addEventListener("click", function (e) {
+    var btn = e.target.closest("[data-act]");
+    if (!btn) return;
+    var act = btn.getAttribute("data-act");
+    if (act === "uppick") {
+      var fi = $("upFile");
+      if (fi) fi.click();
+    } else if (act === "upgo") {
+      doUpload();
+    }
+  });
+  $("editor").addEventListener("change", function (e) {
+    if (e.target && e.target.id === "upFile") previewUpload(e.target.files && e.target.files[0]);
+  });
+  $("editor").addEventListener("dragover", function (e) {
+    var d = e.target.closest ? e.target.closest("#upDrop") : null;
+    if (d) { e.preventDefault(); d.classList.add("over"); }
+  });
+  $("editor").addEventListener("dragleave", function (e) {
+    var d = e.target.closest ? e.target.closest("#upDrop") : null;
+    if (d && (!e.relatedTarget || !d.contains(e.relatedTarget))) d.classList.remove("over");
+  });
+  $("editor").addEventListener("drop", function (e) {
+    var d = e.target.closest ? e.target.closest("#upDrop") : null;
+    if (!d) return;
+    e.preventDefault();
+    d.classList.remove("over");
+    var f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+    if (f) previewUpload(f);
+  });
+
   $("tabs").addEventListener("click", function (e) {
     var btn = e.target.closest("[data-tab]");
     if (!btn) return;
