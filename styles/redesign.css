@@ -1720,7 +1720,7 @@ html.light [data-project-page] {
 /* ===================== SECTION RHYTHM & TYPE CONSISTENCY =================== */
 /* One display-heading scale for every major section (matches .rj-h2). */
 #about h2,
-#photos h2,
+#rj-extras h2,
 #instagram h2,
 #work h2,
 #services h2,
@@ -1738,6 +1738,43 @@ html.light [data-project-page] {
 #highlights h2,
 #how-i-work h2 {
   margin: 0;
+}
+
+/* ===================== EXTRAS (merged section) ========================== */
+/* One section grouping Photos + GitHub + Off Course: section head, then
+   hairline-separated sub-blocks (eyebrow + medium display title + content). */
+.rj-xblock {
+  margin-top: clamp(3rem, 6vw, 5.5rem);
+  padding-top: clamp(2rem, 4vw, 3.5rem);
+  border-top: 1px solid hsl(var(--border));
+}
+.rj-xblock__head {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  margin-bottom: clamp(1.75rem, 3vw, 2.75rem);
+}
+.rj-xblock__head .rj-eyebrow {
+  margin-bottom: 1.1rem;
+}
+.rj-xblock__title {
+  margin: 0;
+  font-family: var(--font-space), system-ui, sans-serif;
+  font-size: clamp(1.5rem, 2.8vw, 2.4rem);
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+  font-weight: 400;
+  color: hsl(var(--foreground));
+}
+.rj-xblock__sub {
+  margin: 1.1rem 0 0;
+  max-width: 54ch;
+  font-size: 0.95rem;
+  line-height: 1.7;
+  color: hsl(var(--muted-foreground));
+}
+.rj-xblock .rj-watchlist__cta {
+  margin-top: 1.5rem;
 }
 
 /* Work joins the 112 / 160 / 192px vertical rhythm of its sibling sections

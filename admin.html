@@ -465,11 +465,9 @@
     { id: "highlights", label: "Highlights", visible: true },
     { id: "services", label: "Services", visible: true },
     { id: "how-i-work", label: "How I Work", visible: true },
-    { id: "photos", label: "Photos", visible: true },
+    { id: "rj-extras", label: "Extras", visible: true },
     { id: "instagram", label: "Instagram", visible: true },
     { id: "rj-beyond", label: "Beyond", visible: true },
-    { id: "rj-repos", label: "Repositories", visible: true },
-    { id: "rj-watchlist", label: "Intermission", visible: true },
     { id: "rj-availability", label: "Availability", visible: true },
     { id: "contact", label: "Contact", visible: true }
   ];
@@ -516,7 +514,7 @@
       heading: "Code, committed.",
       sub: "Apps, tools and experiments — the repositories behind the live work.",
       items: [
-        { name: "watchlist", url: "https://github.com/juwainhq/watchlist", home: "https://juwainhq.github.io/watchlist/", lang: "JavaScript", updated: "Dec 2026", desc: "The collection behind the Intermission rail — shows, films and anime sorted by feel, with a live admin." },
+        { name: "watchlist", url: "https://github.com/juwainhq/watchlist", home: "https://juwainhq.github.io/watchlist/", lang: "JavaScript", updated: "Dec 2026", desc: "The collection behind the Off Course rail — shows, films and anime sorted by feel, with a live admin." },
         { name: "nova", url: "https://github.com/juwainhq/nova", home: "https://juwainhq.github.io/nova/", lang: "JavaScript", updated: "Oct 2026", desc: "Voice-first personal assistant — browser speech recognition and in-browser neural speech." },
         { name: "LumaGrain", url: "https://github.com/juwainhq/LumaGrain", lang: "JavaScript", updated: "Sep 2026", desc: "Cinematic film grain, bloom and halation for Adobe Premiere Pro — a native-effects CEP panel." },
         { name: "film-lab", url: "https://github.com/juwainhq/film-lab", home: "https://juwainhq.github.io/film-lab", lang: "HTML", updated: "Oct 2026", desc: "Night streets, grain, long exposures — the film photography journal behind the studio's eye." },
@@ -639,7 +637,7 @@
     { id: "upload", ico: "⬆", label: "Upload", lede: "Drop a photo in — it is compressed to webp (max 1600px, under 500KB), stored in Supabase, and added straight to the section you pick. Publish to push it live.", fields: [
       { p: "__uploader", type: "uploader" }
     ]},
-    { id: "watchlist", ico: "▶", label: "Intermission", lede: "The watchlist rail — mirrors juwainhq.github.io/watchlist.", fields: [
+    { id: "watchlist", ico: "▶", label: "Off Course", lede: "The Off Course watchlist rail — mirrors juwainhq.github.io/watchlist.", fields: [
       { p: "rj.watchlist.count", label: "Collection count", type: "text", hint: "e.g. 43" },
       { p: "rj.watchlist.url", label: "CTA link", type: "url" },
       { p: "rj.watchlist.items", label: "Titles", type: "list",
@@ -652,7 +650,7 @@
           { k: "note", label: "Note (optional)", type: "text" }
         ] }
     ]},
-    { id: "repos", ico: "{ }", label: "Repositories", lede: "GitHub repos shown in the Open Source section — github.com/juwainhq.", fields: [
+    { id: "repos", ico: "{ }", label: "GitHub", lede: "GitHub repos shown in the Extras section — github.com/juwainhq.", fields: [
       { p: "rj.repos.heading", label: "Heading", type: "text" },
       { p: "rj.repos.sub", label: "Subline", type: "textarea" },
       { p: "rj.repos.items", label: "Repositories", type: "list",

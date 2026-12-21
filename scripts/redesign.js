@@ -157,7 +157,7 @@
       heading: "Code, committed.",
       sub: "Apps, tools and experiments \u2014 the repositories behind the live work.",
       items: [
-        { name: "watchlist", url: "https://github.com/juwainhq/watchlist", home: "https://juwainhq.github.io/watchlist/", lang: "JavaScript", updated: "Dec 2026", desc: "The collection behind the Intermission rail \u2014 shows, films and anime sorted by feel, with a live admin." },
+        { name: "watchlist", url: "https://github.com/juwainhq/watchlist", home: "https://juwainhq.github.io/watchlist/", lang: "JavaScript", updated: "Dec 2026", desc: "The collection behind the Off Course rail \u2014 shows, films and anime sorted by feel, with a live admin." },
         { name: "nova", url: "https://github.com/juwainhq/nova", home: "https://juwainhq.github.io/nova/", lang: "JavaScript", updated: "Oct 2026", desc: "Voice-first personal assistant \u2014 browser speech recognition and in-browser neural speech." },
         { name: "LumaGrain", url: "https://github.com/juwainhq/LumaGrain", lang: "JavaScript", updated: "Sep 2026", desc: "Cinematic film grain, bloom and halation for Adobe Premiere Pro \u2014 a native-effects CEP panel." },
         { name: "film-lab", url: "https://github.com/juwainhq/film-lab", home: "https://juwainhq.github.io/film-lab", lang: "HTML", updated: "Oct 2026", desc: "Night streets, grain, long exposures \u2014 the film photography journal behind the studio's eye." },
@@ -353,16 +353,6 @@
       .join("");
 
     return (
-      '<section id="photos" class="rj-section" data-rj="1">' +
-      '<div class="rj-container">' +
-      '<div class="rj-head rj-reveal">' +
-      '<span class="rj-eyebrow">Photos</span>' +
-      '<div class="rj-head__row">' +
-      '<h2 class="rj-h2 font-display">Frames &amp; Moments</h2>' +
-      '<p class="rj-head__sub">Photography and personal pieces — a growing archive of frames from behind the scenes and everyday life.</p>' +
-      "</div></div>" +
-      '<div class="rj-gallery">' + galleryHtml() + "</div>" +
-      "</div></section>" +
 
       '<section id="instagram" class="rj-section" data-rj="1">' +
       '<div class="rj-container">' +
@@ -385,7 +375,7 @@
   }
 
   function ensureFeed() {
-    if (document.getElementById("photos")) return;
+    if (document.getElementById("instagram")) return;
     // Home page only — both anchors exist there.
     if (!document.getElementById("about")) return;
     var contact = document.getElementById("contact");
@@ -394,16 +384,11 @@
 
     var host = document.createElement("div");
     host.innerHTML = instagramHtml();
-    var photos = host.querySelector("#photos");
     var instagram = host.querySelector("#instagram");
+    if (!instagram) return;
 
-    if (contact) {
-      main.insertBefore(photos, contact);
-      main.insertBefore(instagram, contact);
-    } else {
-      main.appendChild(photos);
-      main.appendChild(instagram);
-    }
+    if (contact) main.insertBefore(instagram, contact);
+    else main.appendChild(instagram);
   }
 
   /* ======================= NAV ============================================ */
@@ -419,97 +404,73 @@
     return null;
   }
 
+  function removeNavLink(a) {
+    var p = a.parentNode;
+    if (!p) return;
+    p.removeChild(a);
+    // Mobile links live in a div.overflow-hidden wrapper — drop it when empty.
+    if (p.tagName === "DIV" && p.classList.contains("overflow-hidden") && !p.querySelector("a") && p.parentNode) {
+      p.parentNode.removeChild(p);
+    }
+  }
+
+  function syncExtrasNav(nav, isMobile) {
+    if (!nav) return;
+    // Legacy links superseded by the merged Extras section (stale config caches).
+    var legacy = nav.querySelectorAll('a[href="#photos"], a[href="#rj-repos"]');
+    for (var l = 0; l < legacy.length; l++) removeNavLink(legacy[l]);
+
+    var extras = nav.querySelectorAll('a[href="#rj-extras"]');
+    var mine = null, native = null;
+    for (var e = 0; e < extras.length; e++) {
+      if (extras[e].hasAttribute("data-rj-nav")) mine = extras[e];
+      else native = extras[e];
+    }
+    if (native) {
+      // Config rendered the link — ours is redundant.
+      if (mine) removeNavLink(mine);
+      return;
+    }
+    if (mine) return;
+    var contact = nav.querySelector('a[href="#contact"]');
+    if (!contact) return;
+
+    if (!isMobile) {
+      // Desktop — clone the Contact link so styling always matches.
+      var clone = contact.cloneNode(false);
+      clone.textContent = "Extras";
+      clone.setAttribute("href", "#rj-extras");
+      clone.setAttribute("data-rj-nav", "");
+      contact.parentNode.insertBefore(clone, contact);
+      return;
+    }
+    // Mobile overlay — clone the wrapped link and strip the closed-state
+    // entrance classes (React only toggles those on links it owns) so the
+    // item is visible as soon as the menu opens.
+    var wrapper = contact.parentNode; // div.overflow-hidden
+    var wrapClone = wrapper.cloneNode(true);
+    var link = wrapClone.querySelector("a");
+    if (!link) return;
+    link.textContent = "Extras";
+    link.setAttribute("href", "#rj-extras");
+    link.setAttribute("data-rj-nav", "");
+    link.className = link.className
+      .split(/\s+/)
+      .filter(function (c) {
+        return !/^(opacity-\d+|translate-y-|-translate-y-|translate-x-|-translate-x-)/.test(c);
+      })
+      .join(" ");
+    link.style.transitionDelay = "0ms";
+    wrapClone.setAttribute("data-rj-wrap", "");
+    wrapper.parentNode.insertBefore(wrapClone, wrapper);
+  }
+
   function ensureNav() {
-    // If the site config (Supabase) rendered a native "Photos" link, drop ours.
-    var all = document.querySelectorAll('a[href="#photos"]');
-    var nativeCount = 0;
-    for (var i = 0; i < all.length; i++) {
-      if (!all[i].hasAttribute("data-rj-nav")) nativeCount++;
-    }
-    if (nativeCount > 0) {
-      var mine = document.querySelectorAll("a[data-rj-nav]");
-      for (var m = 0; m < mine.length; m++) {
-        if (mine[m].getAttribute("href") === "#rj-repos") continue; // Code link is not a Photos duplicate
-        var wrap = mine[m].parentNode;
-        if (wrap && wrap.parentNode && wrap.getAttribute("data-rj-wrap")) wrap.parentNode.removeChild(wrap);
-        else if (mine[m].parentNode) mine[m].parentNode.removeChild(mine[m]);
-      }
-      // fall through: still make sure the mobile menu is tagged
-    }
-
-    // Desktop nav — clone the Contact link so styling always matches.
-    var headerNav = document.querySelector("header nav");
-    if (headerNav && !headerNav.querySelector('a[href="#photos"]')) {
-      var contact = headerNav.querySelector('a[href="#contact"]');
-      if (contact) {
-        var clone = contact.cloneNode(false);
-        clone.textContent = "Photos";
-        clone.setAttribute("href", "#photos");
-        clone.setAttribute("data-rj-nav", "");
-        contact.parentNode.insertBefore(clone, contact);
-      }
-    }
-
-    // "Code" link to the Open Source section — config renders it in
-    // production; clone Contact for styling parity when config hasn't.
-    if (headerNav && !headerNav.querySelector('a[href="#rj-repos"]')) {
-      var codeContact = headerNav.querySelector('a[href="#contact"]');
-      if (codeContact) {
-        var codeClone = codeContact.cloneNode(false);
-        codeClone.textContent = "Code";
-        codeClone.setAttribute("href", "#rj-repos");
-        codeClone.setAttribute("data-rj-nav", "");
-        codeContact.parentNode.insertBefore(codeClone, codeContact);
-      }
-    }
-
-    // Mobile overlay menu
+    syncExtrasNav(document.querySelector("header nav"), false);
     var menu = findMobileMenu();
     if (menu) {
       menu.setAttribute("data-rj-menu", "");
-      var menuNav = menu.querySelector("nav");
-      var mContact = menuNav && menuNav.querySelector('a[href="#contact"]');
-      if (menuNav && mContact && !menuNav.querySelector('a[href="#photos"]')) {
-        var wrapper = mContact.parentNode; // div.overflow-hidden
-        var wrapClone = wrapper.cloneNode(true);
-        var link = wrapClone.querySelector("a");
-        if (link) {
-          link.textContent = "Photos";
-          link.setAttribute("href", "#photos");
-          link.setAttribute("data-rj-nav", "");
-          // Strip the closed-state entrance-animation classes (React only
-          // toggles those on links it owns) so the item is visible as soon
-          // as the menu opens.
-          link.className = link.className
-            .split(/\s+/)
-            .filter(function (c) {
-              return !/^(opacity-\d+|translate-y-|-translate-y-|translate-x-|-translate-x-)/.test(c);
-            })
-            .join(" ");
-          link.style.transitionDelay = "0ms";
-          wrapClone.setAttribute("data-rj-wrap", "");
-          wrapper.parentNode.insertBefore(wrapClone, wrapper);
-        }
-      }
-      if (menuNav && mContact && !menuNav.querySelector('a[href="#rj-repos"]')) {
-        var codeWrapper = mContact.parentNode; // div.overflow-hidden
-        var codeWrapClone = codeWrapper.cloneNode(true);
-        var codeLink = codeWrapClone.querySelector("a");
-        if (codeLink) {
-          codeLink.textContent = "Code";
-          codeLink.setAttribute("href", "#rj-repos");
-          codeLink.setAttribute("data-rj-nav", "");
-          codeLink.className = codeLink.className
-            .split(/\s+/)
-            .filter(function (c) {
-              return !/^(opacity-\d+|translate-y-|-translate-y-|translate-x-|-translate-x-)/.test(c);
-            })
-            .join(" ");
-          codeLink.style.transitionDelay = "0ms";
-          codeWrapClone.setAttribute("data-rj-wrap", "");
-          codeWrapper.parentNode.insertBefore(codeWrapClone, codeWrapper);
-        }
-      }
+      syncExtrasNav(menu.querySelector("nav"), true);
     }
   }
 
@@ -839,7 +800,7 @@
 
   // Sections with no nav entry of their own: which (if any) nav item should
   // read as active while they're in view.
-  var SPY_ALIAS = { instagram: "#photos" };
+  var SPY_ALIAS = { instagram: "#rj-extras" };
 
   function initScrollSpy() {
     if (!("IntersectionObserver" in window)) return;
@@ -1134,137 +1095,8 @@
     contact.parentNode.insertBefore(sec, contact);
   }
 
-  function ensureWatchlist() {
-    if (document.getElementById("rj-watchlist")) return;
-    var contact = document.getElementById("contact");
-    if (!contact || !contact.parentNode) return;
-    var wl = CONFIG.watchlist || {};
-    var items = wl.items || [];
-    if (!items.length) return;
-
-    var cards = items
-      .map(function (it, idx) {
-        var note = it.note ? '<span class="rj-wl__note">&ldquo;' + it.note + "&rdquo;</span>" : "";
-        return (
-          '<a class="rj-wl__card rj-reveal" style="--rj-delay:' +
-          (idx % 6) * 70 +
-          'ms" href="' +
-          wl.url +
-          '" target="_blank" rel="noopener noreferrer">' +
-          '<span class="rj-wl__frame">' +
-          '<img src="' +
-          it.img +
-          '" alt="' +
-          it.t +
-          ' poster" loading="lazy" decoding="async" onerror="this.closest(\'.rj-wl__frame\').classList.add(\'is-fallback\');this.remove();">' +
-          '<span class="rj-wl__ph" aria-hidden="true">' +
-          it.t +
-          "</span>" +
-          '<span class="rj-wl__kind">' +
-          it.k +
-          "</span>" +
-          "</span>" +
-          '<span class="rj-wl__meta">' +
-          '<span class="rj-wl__title">' +
-          it.t +
-          "</span>" +
-          '<span class="rj-wl__sub">' +
-          it.y +
-          " · " +
-          it.g +
-          "</span>" +
-          note +
-          "</span>" +
-          "</a>"
-        );
-      })
-      .join("");
-
-    var sec = document.createElement("section");
-    sec.id = "rj-watchlist";
-    sec.className = "rj-section rj-watchlist";
-    sec.setAttribute("data-rj", "1");
-    sec.innerHTML =
-      '<div class="rj-container">' +
-      '<div class="rj-head rj-watchlist__head rj-reveal">' +
-      '<div>' +
-      '<span class="rj-eyebrow">Intermission</span>' +
-      '<h2 class="rj-h2 font-display">For the love of good stories.</h2>' +
-      '<p class="rj-watchlist__tag">One watchlist, many feelings &mdash; shows, films and anime, ranked by vibe, not by rule.</p>' +
-      "</div>" +
-      '<a class="rj-watchlist__cta" href="' +
-      wl.url +
-      '" target="_blank" rel="noopener noreferrer"><span>Open full watchlist</span><span class="rj-cta-arrow" aria-hidden="true">↗</span></a>' +
-      "</div>" +
-      '<div class="rj-watchlist__strip" aria-hidden="true"></div>' +
-      '<div class="rj-watchlist__rail">' +
-      cards +
-      "</div>" +
-      '<div class="rj-watchlist__strip" aria-hidden="true"></div>' +
-      '<div class="rj-watchlist__foot">' +
-      '<span class="rj-watchlist__count">' +
-      (wl.count || items.length) +
-      " titles</span>" +
-      '<span class="rj-dot" aria-hidden="true"></span>' +
-      "<span>TV</span>" +
-      '<span class="rj-dot" aria-hidden="true"></span>' +
-      "<span>Films</span>" +
-      '<span class="rj-dot" aria-hidden="true"></span>' +
-      "<span>Anime</span>" +
-      "</div>" +
-      "</div>";
-    contact.parentNode.insertBefore(sec, contact);
-
-    // Drag-to-scroll the rail (mouse + touch are native).
-    var rail = sec.querySelector(".rj-watchlist__rail");
-    var down = false,
-      startX = 0,
-      startScroll = 0,
-      moved = false;
-    rail.addEventListener("pointerdown", function (e) {
-      down = true;
-      moved = false;
-      startX = e.clientX;
-      startScroll = rail.scrollLeft;
-      rail.classList.add("is-dragging");
-    });
-    rail.addEventListener("pointermove", function (e) {
-      if (!down) return;
-      var dx = e.clientX - startX;
-      if (Math.abs(dx) > 4) moved = true;
-      rail.scrollLeft = startScroll - dx;
-    });
-    var release = function () {
-      down = false;
-      rail.classList.remove("is-dragging");
-    };
-    rail.addEventListener("pointerup", release);
-    rail.addEventListener("pointerleave", release);
-    // A drag shouldn't fire as a click.
-    rail.addEventListener(
-      "click",
-      function (e) {
-        if (moved) {
-          e.preventDefault();
-          e.stopPropagation();
-        }
-      },
-      true
-    );
-  }
-
-  function ensureRepos() {
-    if (document.getElementById("rj-repos")) return;
-    var rp = CONFIG.repos || {};
-    var items = rp.items || [];
-    if (!items.length) return;
-    var anchor =
-      document.getElementById("rj-watchlist") ||
-      document.getElementById("rj-availability") ||
-      document.getElementById("contact");
-    if (!anchor || !anchor.parentNode) return;
-
-    var rows = items
+  function reposRowsHtml(items) {
+    return items
       .map(function (it, idx) {
         var desc = it.desc
           ? '<p class="rj-repos__desc">' + it.desc + "</p>"
@@ -1296,25 +1128,168 @@
         );
       })
       .join("");
+  }
+
+  function watchlistCardsHtml(wl, items) {
+    return items
+      .map(function (it, idx) {
+        var note = it.note ? '<span class="rj-wl__note">&ldquo;' + it.note + "&rdquo;</span>" : "";
+        return (
+          '<a class="rj-wl__card rj-reveal" style="--rj-delay:' +
+          (idx % 6) * 70 +
+          'ms" href="' +
+          wl.url +
+          '" target="_blank" rel="noopener noreferrer">' +
+          '<span class="rj-wl__frame">' +
+          '<img src="' +
+          it.img +
+          '" alt="' +
+          it.t +
+          ' poster" loading="lazy" decoding="async" onerror="this.closest(\'.rj-wl__frame\').classList.add(\'is-fallback\');this.remove();">' +
+          '<span class="rj-wl__ph" aria-hidden="true">' +
+          it.t +
+          "</span>" +
+          '<span class="rj-wl__kind">' +
+          it.k +
+          "</span>" +
+          "</span>" +
+          '<span class="rj-wl__meta">' +
+          '<span class="rj-wl__title">' +
+          it.t +
+          "</span>" +
+          '<span class="rj-wl__sub">' +
+          it.y +
+          " \u00b7 " +
+          it.g +
+          "</span>" +
+          note +
+          "</span>" +
+          "</a>"
+        );
+      })
+      .join("");
+  }
+
+  /* ======================= EXTRAS (merged section) ======================= */
+  /* One section grouping the three side-content blocks: the photo gallery,
+     the GitHub repositories and the Off Course watchlist rail. */
+
+  function ensureExtras() {
+    if (document.getElementById("rj-extras")) return;
+    if (!document.getElementById("about")) return; // home page only
+    var anchor = document.getElementById("instagram") || document.getElementById("contact");
+    if (!anchor || !anchor.parentNode) return;
+
+    var rp = CONFIG.repos || {};
+    var wl = CONFIG.watchlist || {};
+    var repoItems = rp.items || [];
+    var wlItems = wl.items || [];
+    var gallery = galleryHtml();
+
+    var blocks = "";
+    if (gallery) {
+      blocks +=
+        '<div class="rj-xblock" id="rj-x-photos">' +
+        '<div class="rj-xblock__head rj-reveal">' +
+        '<span class="rj-eyebrow">Photos</span>' +
+        '<h3 class="rj-xblock__title font-display">Frames &amp; Moments</h3>' +
+        '<p class="rj-xblock__sub">Photography and personal pieces \u2014 a growing archive of frames from behind the scenes and everyday life.</p>' +
+        "</div>" +
+        '<div class="rj-gallery">' + gallery + "</div>" +
+        "</div>";
+    }
+    if (repoItems.length) {
+      blocks +=
+        '<div class="rj-xblock" id="rj-x-github">' +
+        '<div class="rj-xblock__head rj-reveal">' +
+        '<span class="rj-eyebrow">GitHub</span>' +
+        '<h3 class="rj-xblock__title font-display">' + (rp.heading || "Code, committed.") + "</h3>" +
+        '<p class="rj-xblock__sub">' + (rp.sub || "") + "</p>" +
+        "</div>" +
+        '<div class="rj-repos__list">' + reposRowsHtml(repoItems) + "</div>" +
+        "</div>";
+    }
+    if (wlItems.length) {
+      blocks +=
+        '<div class="rj-xblock" id="rj-x-shows">' +
+        '<div class="rj-xblock__head rj-reveal">' +
+        '<span class="rj-eyebrow">Off Course</span>' +
+        '<h3 class="rj-xblock__title font-display">For the love of good stories.</h3>' +
+        '<p class="rj-watchlist__tag">One watchlist, many feelings &mdash; shows, films and anime, ranked by vibe, not by rule.</p>' +
+        '<a class="rj-watchlist__cta" href="' +
+        wl.url +
+        '" target="_blank" rel="noopener noreferrer"><span>Open full watchlist</span><span class="rj-cta-arrow" aria-hidden="true">\u2197</span></a>' +
+        "</div>" +
+        '<div class="rj-watchlist__strip" aria-hidden="true"></div>' +
+        '<div class="rj-watchlist__rail">' +
+        watchlistCardsHtml(wl, wlItems) +
+        "</div>" +
+        '<div class="rj-watchlist__strip" aria-hidden="true"></div>' +
+        '<div class="rj-watchlist__foot">' +
+        '<span class="rj-watchlist__count">' +
+        (wl.count || wlItems.length) +
+        " titles</span>" +
+        '<span class="rj-dot" aria-hidden="true"></span><span>TV</span>' +
+        '<span class="rj-dot" aria-hidden="true"></span><span>Films</span>' +
+        '<span class="rj-dot" aria-hidden="true"></span><span>Anime</span>' +
+        "</div>" +
+        "</div>";
+    }
 
     var sec = document.createElement("section");
-    sec.id = "rj-repos";
+    sec.id = "rj-extras";
     sec.className = "rj-section";
     sec.setAttribute("data-rj", "1");
     sec.innerHTML =
       '<div class="rj-container">' +
-      '<div class="rj-repos__head rj-reveal">' +
-      '<span class="rj-eyebrow">Open Source</span>' +
-      '<h2 class="rj-h2 font-display">' +
-      (rp.heading || "Code, committed.") +
-      "</h2>" +
-      '<p class="rj-repos__sub">' +
-      (rp.sub || "") +
-      "</p></div>" +
-      '<div class="rj-repos__list">' +
-      rows +
-      "</div></div>";
+      '<div class="rj-head rj-reveal">' +
+      '<span class="rj-eyebrow">Extras</span>' +
+      '<div class="rj-head__row">' +
+      '<h2 class="rj-h2 font-display">The fun stuff.</h2>' +
+      '<p class="rj-head__sub">Photography, code and the watchlist \u2014 everything that lives outside the work.</p>' +
+      "</div></div>" +
+      blocks +
+      "</div>";
     anchor.parentNode.insertBefore(sec, anchor);
+
+    // Drag-to-scroll the rail (mouse + touch are native).
+    var rail = sec.querySelector(".rj-watchlist__rail");
+    if (rail) {
+      var down = false,
+        startX = 0,
+        startScroll = 0,
+        moved = false;
+      rail.addEventListener("pointerdown", function (e) {
+        down = true;
+        moved = false;
+        startX = e.clientX;
+        startScroll = rail.scrollLeft;
+        rail.classList.add("is-dragging");
+      });
+      rail.addEventListener("pointermove", function (e) {
+        if (!down) return;
+        var dx = e.clientX - startX;
+        if (Math.abs(dx) > 4) moved = true;
+        rail.scrollLeft = startScroll - dx;
+      });
+      var release = function () {
+        down = false;
+        rail.classList.remove("is-dragging");
+      };
+      rail.addEventListener("pointerup", release);
+      rail.addEventListener("pointerleave", release);
+      // A drag shouldn't fire as a click.
+      rail.addEventListener(
+        "click",
+        function (e) {
+          if (moved) {
+            e.preventDefault();
+            e.stopPropagation();
+          }
+        },
+        true
+      );
+    }
   }
 
   function ensureAvailability() {
@@ -1464,8 +1439,8 @@
      Intermission) -> the ask -> contact. config.sections overrides this. */
   var SECTION_ORDER_DEFAULT = [
     "hero", "about", "rj-stats", "rj-journey", "work", "highlights",
-    "services", "how-i-work", "photos", "instagram", "rj-beyond",
-    "rj-repos", "rj-watchlist", "rj-availability", "contact"
+    "services", "how-i-work", "rj-extras", "instagram", "rj-beyond",
+    "rj-availability", "contact"
   ];
 
   function ensureSectionIds() {
@@ -1590,7 +1565,10 @@
       setTimeout(applySectionOrder, 300);
     }, { passive: true, once: true });
     window.addEventListener("storage", function (e) {
-      if (e.key === "site-config-v2" || e.key === "site-config-v1") applySectionOrder();
+      if (e.key === "site-config-v2" || e.key === "site-config-v1") {
+        applySectionOrder();
+        ensureNav();
+      }
     });
   }
 
@@ -1672,13 +1650,15 @@
     ensureAbout();
     ensureFeed();
     ensureNav();
+    // Config can land late (React caches Supabase into localStorage) —
+    // re-sync the header link so a stale cached navLinks never wins.
+    [700, 1800, 3500].forEach(function (t) { setTimeout(ensureNav, t); });
     ensureSocials();
     ensureMarquee();
     ensureStats();
     ensureJourney();
     ensureBeyond();
-    ensureWatchlist();
-    ensureRepos();
+    ensureExtras();
     ensureAvailability();
     ensureReveals();
     ensureProjectPager();
@@ -1693,7 +1673,7 @@
     observeReveals();
     initScrollSpy();
     // Navigated away from home? close any open viewer.
-    if (lb && lb.classList.contains("is-open") && !document.getElementById("photos")) {
+    if (lb && lb.classList.contains("is-open") && !document.getElementById("rj-extras")) {
       closeLightbox();
     }
   }
