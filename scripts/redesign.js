@@ -822,6 +822,13 @@
       }
       if (!sections.length) return;
       spyArmed = true;
+      // Section reordering (admin ↑/↓) changes document order — keep the
+      // spy's "earliest in document order" comparisons truthful.
+      window.__rjSpyResort = function () {
+        sections.sort(function (a, b) {
+          return a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1;
+        });
+      };
       var visible = [];
       var apply = function () {
         if (!visible.length) {
@@ -1418,15 +1425,140 @@
 
   /* ======================= ORDER / HEADINGS / HEADER ======================= */
 
-  function orderSections() {
-    // Page must read About -> Work -> Services (matching the nav); the export
-    // shipped Services before Work.
-    var work = document.getElementById("work");
-    var services = document.getElementById("services");
-    if (!work || !services || !work.parentNode || work.parentNode !== services.parentNode) return;
-    var FOLLOWING = 4; // services already comes after work
-    if (work.compareDocumentPosition(services) & FOLLOWING) return;
-    work.parentNode.insertBefore(services, work.nextSibling);
+  /* Default page narrative: hook -> story -> proof -> path -> work block
+     (Selected Work + Highlights) -> offer block (Services + How I Work) ->
+     visuals (Photos + Instagram) -> side projects (Beyond, Repositories,
+     Intermission) -> the ask -> contact. config.sections overrides this. */
+  var SECTION_ORDER_DEFAULT = [
+    "hero", "about", "rj-stats", "rj-journey", "work", "highlights",
+    "services", "how-i-work", "photos", "instagram", "rj-beyond",
+    "rj-repos", "rj-watchlist", "rj-availability", "contact"
+  ];
+
+  function ensureSectionIds() {
+    // Hero, Highlights and How I Work ship without ids (React never sets
+    // them) — ids make them targetable by config order/visibility and the
+    // scroll spy.
+    var main = document.querySelector("main");
+    if (!main) return;
+    var kids = main.children;
+    for (var i = 0; i < kids.length; i++) {
+      if (kids[i].tagName === "SECTION") {
+        if (!kids[i].id) kids[i].id = "hero";
+        break;
+      }
+    }
+    var marks = [
+      { id: "highlights", text: "Highlights" },
+      { id: "how-i-work", text: "How I Work" }
+    ];
+    for (var m = 0; m < marks.length; m++) {
+      if (document.getElementById(marks[m].id)) continue;
+      var h2s = document.querySelectorAll("main section h2");
+      for (var j = 0; j < h2s.length; j++) {
+        if ((h2s[j].textContent || "").indexOf(marks[m].text) !== -1) {
+          var sec = h2s[j].closest("section");
+          if (sec && !sec.id && sec.parentElement === main) { sec.id = marks[m].id; break; }
+        }
+      }
+    }
+  }
+
+  function readSectionOrderConfig() {
+    try {
+      var raw = window.localStorage.getItem("site-config-v2");
+      if (!raw) return null;
+      var parsed = JSON.parse(raw);
+      var cfg = parsed && parsed.config ? parsed.config : parsed;
+      if (cfg && Array.isArray(cfg.sections) && cfg.sections.length) {
+        var ids = [];
+        for (var i = 0; i < cfg.sections.length; i++) {
+          var st = cfg.sections[i];
+          if (st && st.id) ids.push(st.id);
+        }
+        return ids.length ? ids : null;
+      }
+    } catch (e) { /* corrupt config — fall back to default */ }
+    return null;
+  }
+
+  function applySectionOrder() {
+    var main = document.querySelector("main");
+    if (!main) return;
+    var orderIds = readSectionOrderConfig() || SECTION_ORDER_DEFAULT;
+    var orig = [];
+    var kids = main.children;
+    for (var i = 0; i < kids.length; i++) if (kids[i].tagName === "SECTION") orig.push(kids[i]);
+    if (orig.length < 2) return;
+    var byId = {};
+    for (var j = 0; j < orig.length; j++) if (orig[j].id) byId[orig[j].id] = orig[j];
+    var listed = [];
+    for (var k = 0; k < orderIds.length; k++) {
+      var el = byId[orderIds[k]] || byId["rj-" + orderIds[k]];
+      if (el && listed.indexOf(el) === -1) listed.push(el);
+    }
+    if (listed.length < 2) return;
+    // Sections not named in config keep their original position relative to
+    // the nearest section that IS named — partial/legacy lists can never fling
+    // sections to the end of the page.
+    var leading = [];
+    var groups = [];
+    var last = null;
+    for (var m = 0; m < orig.length; m++) {
+      var s = orig[m];
+      if (listed.indexOf(s) !== -1) {
+        last = { anchor: s, follow: [] };
+        groups.push(last);
+      } else if (last) {
+        last.follow.push(s);
+      } else {
+        leading.push(s);
+      }
+    }
+    var desired = leading.slice();
+    for (var c = 0; c < listed.length; c++) {
+      desired.push(listed[c]);
+      for (var g = 0; g < groups.length; g++) {
+        if (groups[g].anchor === listed[c]) {
+          for (var f = 0; f < groups[g].follow.length; f++) desired.push(groups[g].follow[f]);
+          break;
+        }
+      }
+    }
+    var changed = orig.length !== desired.length;
+    for (var q = 0; !changed && q < desired.length; q++) if (orig[q] !== desired[q]) changed = true;
+    if (!changed) return;
+    // Rebuild: move sections to the end in order, then re-seat non-section
+    // children (the marquee strip rides in front of About).
+    var nonSections = [];
+    for (var n = 0; n < kids.length; n++) {
+      if (kids[n].tagName === "SECTION") continue;
+      var nx = kids[n].nextElementSibling;
+      while (nx && nx.tagName !== "SECTION") nx = nx.nextElementSibling;
+      nonSections.push({ el: kids[n], next: nx });
+    }
+    for (var d = 0; d < desired.length; d++) main.appendChild(desired[d]);
+    for (var ns = 0; ns < nonSections.length; ns++) {
+      var it = nonSections[ns];
+      if (it.next && it.next.parentElement === main) main.insertBefore(it.el, it.next);
+      else main.appendChild(it.el);
+    }
+    if (window.__rjSpyResort) window.__rjSpyResort();
+  }
+
+  function armSectionOrder() {
+    // Config can land late (React caches Supabase into localStorage after
+    // fetch) — apply now, re-apply on a short schedule, first scroll, and
+    // cross-tab saves. applySectionOrder is idempotent (skips when in order).
+    applySectionOrder();
+    [700, 1800, 3500, 6000].forEach(function (t) { setTimeout(applySectionOrder, t); });
+    window.addEventListener("scroll", function once() {
+      window.removeEventListener("scroll", once);
+      setTimeout(applySectionOrder, 300);
+    }, { passive: true, once: true });
+    window.addEventListener("storage", function (e) {
+      if (e.key === "site-config-v2" || e.key === "site-config-v1") applySectionOrder();
+    });
   }
 
   function ensureSectionHeadings() {
@@ -1500,7 +1632,7 @@
   function init() {
     if (!document.body) return;
     applyRjConfig();
-    orderSections();
+    ensureSectionIds();
     ensureSectionHeadings();
     tagHeroCtas();
     initHeaderState();
@@ -1517,6 +1649,7 @@
     ensureAvailability();
     ensureReveals();
     ensureProjectPager();
+    armSectionOrder();
     syncSectionVisibility();
     ensureClock();
     ensureFooterYear();

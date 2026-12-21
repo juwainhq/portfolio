@@ -1723,7 +1723,9 @@ html.light [data-project-page] {
 #photos h2,
 #instagram h2,
 #work h2,
-#services h2 {
+#services h2,
+#highlights h2,
+#how-i-work h2 {
   font-family: var(--font-space), system-ui, sans-serif;
   font-size: clamp(2rem, 4.6vw, 3.75rem);
   line-height: 1.05;
@@ -1732,7 +1734,9 @@ html.light [data-project-page] {
   text-transform: none;
   color: hsl(var(--foreground));
 }
-#work h2 {
+#work h2,
+#highlights h2,
+#how-i-work h2 {
   margin: 0;
 }
 

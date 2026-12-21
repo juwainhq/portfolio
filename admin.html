@@ -434,6 +434,25 @@
 
   /* ================= embedded defaults for config.rj ================= */
   /* Mirrors scripts/redesign.js — used when the DB row has no rj block yet. */
+  /* Mirrors the live site's narrative order (redesign.js SECTION_ORDER_DEFAULT). */
+  var DEFAULT_SECTIONS = [
+    { id: "hero", label: "Hero", visible: true },
+    { id: "about", label: "About", visible: true },
+    { id: "rj-stats", label: "Stats", visible: true },
+    { id: "rj-journey", label: "Journey", visible: true },
+    { id: "work", label: "Selected Work", visible: true },
+    { id: "highlights", label: "Highlights", visible: true },
+    { id: "services", label: "Services", visible: true },
+    { id: "how-i-work", label: "How I Work", visible: true },
+    { id: "photos", label: "Photos", visible: true },
+    { id: "instagram", label: "Instagram", visible: true },
+    { id: "rj-beyond", label: "Beyond", visible: true },
+    { id: "rj-repos", label: "Repositories", visible: true },
+    { id: "rj-watchlist", label: "Intermission", visible: true },
+    { id: "rj-availability", label: "Availability", visible: true },
+    { id: "contact", label: "Contact", visible: true }
+  ];
+
   var RJ_DEFAULTS = {
     about: {
       portrait: "images/gallery/portrait.webp",
@@ -656,7 +675,7 @@
           { k: "href", label: "Href", type: "url" }
         ] }
     ]},
-    { id: "sections", ico: "◧", label: "Sections", lede: "Show/hide and reorder page sections (footer included via visibility flags).", fields: [
+    { id: "sections", ico: "◧", label: "Sections", lede: "Show/hide sections and reorder with ↑ ↓ — the live page follows this exact order.", fields: [
       { p: "sections", label: "Sections", type: "sections",
         rowFields: [
           { k: "label", label: "Label", type: "text" },
@@ -1080,7 +1099,7 @@
         if (cfg.rj[k] == null) cfg.rj[k] = JSON.parse(JSON.stringify(RJ_DEFAULTS[k]));
       });
     }
-    if (!Array.isArray(cfg.sections)) cfg.sections = [];
+    if (!Array.isArray(cfg.sections) || !cfg.sections.length) cfg.sections = JSON.parse(JSON.stringify(DEFAULT_SECTIONS));
     if (!Array.isArray(cfg.navLinks)) cfg.navLinks = [];
     if (!Array.isArray(cfg.socials)) cfg.socials = [];
     if (!Array.isArray(cfg.services)) cfg.services = [];
