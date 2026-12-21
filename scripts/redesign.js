@@ -429,6 +429,7 @@
     if (nativeCount > 0) {
       var mine = document.querySelectorAll("a[data-rj-nav]");
       for (var m = 0; m < mine.length; m++) {
+        if (mine[m].getAttribute("href") === "#rj-repos") continue; // Code link is not a Photos duplicate
         var wrap = mine[m].parentNode;
         if (wrap && wrap.parentNode && wrap.getAttribute("data-rj-wrap")) wrap.parentNode.removeChild(wrap);
         else if (mine[m].parentNode) mine[m].parentNode.removeChild(mine[m]);
@@ -446,6 +447,19 @@
         clone.setAttribute("href", "#photos");
         clone.setAttribute("data-rj-nav", "");
         contact.parentNode.insertBefore(clone, contact);
+      }
+    }
+
+    // "Code" link to the Open Source section — config renders it in
+    // production; clone Contact for styling parity when config hasn't.
+    if (headerNav && !headerNav.querySelector('a[href="#rj-repos"]')) {
+      var codeContact = headerNav.querySelector('a[href="#contact"]');
+      if (codeContact) {
+        var codeClone = codeContact.cloneNode(false);
+        codeClone.textContent = "Code";
+        codeClone.setAttribute("href", "#rj-repos");
+        codeClone.setAttribute("data-rj-nav", "");
+        codeContact.parentNode.insertBefore(codeClone, codeContact);
       }
     }
 
@@ -475,6 +489,25 @@
           link.style.transitionDelay = "0ms";
           wrapClone.setAttribute("data-rj-wrap", "");
           wrapper.parentNode.insertBefore(wrapClone, wrapper);
+        }
+      }
+      if (menuNav && mContact && !menuNav.querySelector('a[href="#rj-repos"]')) {
+        var codeWrapper = mContact.parentNode; // div.overflow-hidden
+        var codeWrapClone = codeWrapper.cloneNode(true);
+        var codeLink = codeWrapClone.querySelector("a");
+        if (codeLink) {
+          codeLink.textContent = "Code";
+          codeLink.setAttribute("href", "#rj-repos");
+          codeLink.setAttribute("data-rj-nav", "");
+          codeLink.className = codeLink.className
+            .split(/\s+/)
+            .filter(function (c) {
+              return !/^(opacity-\d+|translate-y-|-translate-y-|translate-x-|-translate-x-)/.test(c);
+            })
+            .join(" ");
+          codeLink.style.transitionDelay = "0ms";
+          codeWrapClone.setAttribute("data-rj-wrap", "");
+          codeWrapper.parentNode.insertBefore(codeWrapClone, codeWrapper);
         }
       }
     }
