@@ -557,6 +557,7 @@ html {
 .rj-ig__header {
   display: flex;
   flex-direction: column;
+  align-items: stretch;
   gap: 2rem;
   margin-bottom: clamp(2.25rem, 4vw, 3.5rem);
 }
@@ -568,44 +569,31 @@ html {
     gap: 3rem;
   }
 }
+/* Handle follows the shared display-heading scale (see the #instagram h2
+   rhythm rule) and stays white — the gradient lives only in the CTA arrow. */
 .rj-ig__handle {
-  margin: 1.5rem 0 1rem;
-  font-size: clamp(2.5rem, 6vw, 5rem);
-  line-height: 1;
-  letter-spacing: -0.02em;
-  font-weight: 400;
-  background: var(--rj-grad-text);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  -webkit-text-fill-color: transparent;
+  margin: 1.5rem 0 0;
   overflow-wrap: anywhere;
+}
+.rj-ig__side {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1.4rem;
+  flex-shrink: 0;
+}
+@media (min-width: 768px) {
+  .rj-ig__side {
+    align-items: flex-end;
+    text-align: right;
+  }
 }
 .rj-ig__sub {
   font-size: 0.95rem;
   line-height: 1.7;
   color: hsl(var(--muted-foreground));
   max-width: 460px;
-}
-.rj-ig__actions {
-  display: flex;
-  align-items: center;
-  gap: 1.25rem;
-  flex-shrink: 0;
-}
-
-.rj-avatar {
-  width: 56px;
-  height: 56px;
-  border-radius: 50%;
-  background: var(--rj-grad);
-  display: grid;
-  place-items: center;
-  color: #f5f3ff;
-  font-size: 1.4rem;
-  line-height: 1;
-  user-select: none;
-  box-shadow: 0 10px 30px -12px rgba(99, 102, 241, 0.6);
+  margin: 0;
 }
 
 .rj-follow {

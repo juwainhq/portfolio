@@ -368,13 +368,12 @@
       '<section id="instagram" class="rj-section" data-rj="1">' +
       '<div class="rj-container">' +
       '<div class="rj-ig__header rj-reveal">' +
-      "<div>" +
+      '<div class="rj-ig__intro">' +
       '<span class="rj-eyebrow">Instagram</span>' +
       '<h2 class="rj-ig__handle font-display">' + ig.handle + "</h2>" +
-      '<p class="rj-ig__sub">Process shots, new work, and whatever catches my eye — follow along for the latest.</p>' +
       "</div>" +
-      '<div class="rj-ig__actions">' +
-      '<div class="rj-avatar" aria-hidden="true">J</div>' +
+      '<div class="rj-ig__side">' +
+      '<p class="rj-ig__sub">Process shots, new work, and whatever catches my eye — follow along for the latest.</p>' +
       '<a class="rj-follow" href="' + ig.url + '" target="_blank" rel="noopener noreferrer"><span>Follow on Instagram</span><span class="rj-cta-arrow" aria-hidden="true">→</span></a>' +
       "</div></div>" +
       '<div class="rj-ig__grid rj-reveal" style="--rj-delay:80ms">' + tiles + "</div>" +
