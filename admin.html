@@ -141,6 +141,61 @@
   .tab.dirty .dot { background: #ffd9a8; }
   .tab .ico { width: 16px; text-align: center; opacity: 0.85; }
 
+  /* ---------- grouped sidebar ---------- */
+  .tabfilter {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    margin: -10px -8px 4px;
+    padding: 10px 8px 6px;
+    background: var(--panel);
+  }
+  #tabSearch {
+    width: 100%;
+    box-sizing: border-box;
+    background: rgba(246, 246, 253, 0.05);
+    border: 1px solid var(--line);
+    color: var(--fg);
+    border-radius: 8px;
+    padding: 8px 10px;
+    font-size: 12.5px;
+    outline: none;
+    transition: border-color 0.18s ease;
+  }
+  #tabSearch:focus { border-color: rgba(143, 160, 255, 0.55); }
+  #tabSearch::placeholder { color: var(--muted); opacity: 0.7; }
+  .tabgroup { margin-bottom: 1px; }
+  .tabgroup__head {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    width: 100%;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+    padding: 9px 11px 5px;
+    color: var(--muted);
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    border-radius: 8px;
+    transition: color 0.18s ease, background 0.18s ease;
+  }
+  .tabgroup__head:hover { color: var(--fg); background: rgba(246, 246, 253, 0.05); }
+  .tabgroup__head.has-active { color: var(--fg); }
+  .tabgroup__head .chev { font-size: 9px; width: 10px; transition: transform 0.24s ease; }
+  .tabgroup.is-open .tabgroup__head .chev { transform: rotate(90deg); }
+  .tabgroup__n { margin-left: auto; font-size: 10px; font-weight: 600; opacity: 0.5; letter-spacing: 0; }
+  .tabgroup__body {
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows 0.26s ease;
+  }
+  .tabgroup.is-open .tabgroup__body { grid-template-rows: 1fr; }
+  .tabgroup__inner { overflow: hidden; min-height: 0; }
+  .tabfilter__empty { padding: 16px 10px; font-size: 12.5px; color: var(--muted); }
+
   .editor {
     flex: 1;
     overflow-y: auto;
@@ -354,6 +409,9 @@
       gap: 4px;
     }
     .tab { width: auto; white-space: nowrap; margin-bottom: 0; }
+    #tabs, .tabgroup, .tabgroup__body, .tabgroup__inner { display: contents; }
+    .tabgroup__head { display: none; }
+    .tabfilter { position: static; flex: 0 0 150px; margin: 0; padding: 0; align-self: center; background: transparent; }
     .preview { display: none; }
     body.show-preview .preview {
       display: flex;
@@ -417,7 +475,12 @@
   </header>
 
   <div class="shell">
-    <nav class="sidebar" id="tabs" aria-label="Editor sections"></nav>
+    <nav class="sidebar" aria-label="Editor sections">
+      <div class="tabfilter">
+        <input type="search" id="tabSearch" placeholder="Filter tabs…  (press /)" autocomplete="off" spellcheck="false" />
+      </div>
+      <div id="tabs"></div>
+    </nav>
     <main class="editor" id="editor"></main>
     <aside class="preview" id="previewPane">
       <div class="phead"><span>Live preview</span><span class="spacer"></span><span id="previewNote">auto-refreshes</span></div>
@@ -1427,12 +1490,48 @@
   });
 
   /* ================= tabs & editor ================= */
+  var TAB_GROUPS = [
+    { id: "design", label: "Design" },
+    { id: "page", label: "Page" },
+    { id: "media", label: "Media" },
+    { id: "content", label: "Content" },
+    { id: "settings", label: "Settings" }
+  ];
+  var TAB_GROUP = {
+    identity: "design", theme: "design",
+    hero: "page", about: "page", journey: "page", beyond: "page", availability: "page",
+    stats: "page", services: "page", work: "page", contact: "page",
+    photos: "media", upload: "media", videos: "media",
+    watchlist: "content", repos: "content", instagram: "content", marquee: "content",
+    nav: "settings", socials: "settings", sections: "settings", footer: "settings"
+  };
+  var openGroup = "design";
+  var tabFilter = "";
+
+  function tabBtnHtml(t) {
+    return '<button class="tab' + (state.tab === t.id ? " active" : "") + (dirtyTabs[t.id] ? " dirty" : "") + '" data-tab="' + t.id + '">' +
+      '<span class="dot"></span><span class="ico">' + t.ico + "</span>" + esc(t.label) + "</button>";
+  }
+
   function renderTabs() {
+    var q = tabFilter.toLowerCase();
     var html = "";
-    TABS.forEach(function (t) {
-      html += '<button class="tab' + (state.tab === t.id ? " active" : "") + (dirtyTabs[t.id] ? " dirty" : "") + '" data-tab="' + t.id + '">' +
-        '<span class="dot"></span><span class="ico">' + t.ico + "</span>" + esc(t.label) + "</button>";
+    TAB_GROUPS.forEach(function (g) {
+      var tabs = TABS.filter(function (t) { return (TAB_GROUP[t.id] || "page") === g.id; });
+      var groupHit = !q || g.label.toLowerCase().indexOf(q) !== -1;
+      var shown = tabs.filter(function (t) { return groupHit || t.label.toLowerCase().indexOf(q) !== -1; });
+      if (q && !shown.length) return;
+      var open = q ? true : openGroup === g.id;
+      var hasActive = tabs.some(function (t) { return t.id === state.tab; });
+      html += '<div class="tabgroup' + (open ? " is-open" : "") + '" data-group="' + g.id + '">' +
+        '<button type="button" class="tabgroup__head' + (hasActive ? " has-active" : "") + '" data-grouphead="' + g.id + '" aria-expanded="' + open + '">' +
+        '<span class="chev">\u25b6</span>' + esc(g.label) +
+        '<span class="tabgroup__n">' + tabs.length + "</span></button>" +
+        '<div class="tabgroup__body"><div class="tabgroup__inner">' +
+        shown.map(tabBtnHtml).join("") +
+        "</div></div></div>";
     });
+    if (q && !html) html = '<div class="tabfilter__empty">No tabs match &ldquo;' + esc(tabFilter) + "&rdquo;</div>";
     $("tabs").innerHTML = html;
   }
 
@@ -1748,11 +1847,41 @@
   });
 
   $("tabs").addEventListener("click", function (e) {
+    var gh = e.target.closest("[data-grouphead]");
+    if (gh) {
+      var gid = gh.getAttribute("data-grouphead");
+      openGroup = openGroup === gid ? null : gid;
+      renderTabs();
+      return;
+    }
     var btn = e.target.closest("[data-tab]");
     if (!btn) return;
     state.tab = btn.getAttribute("data-tab");
+    openGroup = TAB_GROUP[state.tab] || openGroup;
     renderTabs();
     renderEditor();
+  });
+
+  // Filter box: instant narrowing (filtered tabs are the only ones rendered),
+  // all matching groups open while filtering. Escape clears; "/" focuses.
+  $("tabSearch").addEventListener("input", function () {
+    tabFilter = this.value.trim();
+    renderTabs();
+  });
+  $("tabSearch").addEventListener("keydown", function (e) {
+    if (e.key === "Escape") {
+      this.value = "";
+      tabFilter = "";
+      renderTabs();
+      this.blur();
+    }
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "/" && !/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName || "")) {
+      e.preventDefault();
+      var s = $("tabSearch");
+      if (s) { s.focus(); s.select(); }
+    }
   });
 
   $("editor").addEventListener("input", function (e) {
