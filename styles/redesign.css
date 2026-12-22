@@ -2229,3 +2229,135 @@ html.light[data-rj-theme="black"] {
     radial-gradient(48% 42% at 70% 84%, rgba(24, 24, 27, 0.04), transparent 64%),
     radial-gradient(34% 30% at 6% 74%, rgba(24, 24, 27, 0.03), transparent 68%);
 }
+
+
+/* ======================================================================
+   FINISHING TOUCHES + ENGAGEMENT
+   Scroll progress hairline · copy-email chip · toast · easter egg ·
+   Surprise-me jump. All obey prefers-reduced-motion.
+   ====================================================================== */
+.rj-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  z-index: 80;
+  pointer-events: none;
+}
+.rj-progress i {
+  display: block;
+  height: 100%;
+  background-image: var(--rj-grad);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  will-change: transform;
+}
+
+.rj-toast {
+  position: fixed;
+  left: 50%;
+  bottom: 26px;
+  transform: translate(-50%, 14px);
+  z-index: 95;
+  max-width: calc(100vw - 40px);
+  padding: 10px 18px;
+  border-radius: 999px;
+  background: hsl(var(--card));
+  border: 1px solid hsl(var(--border));
+  color: hsl(var(--foreground));
+  font-size: 13px;
+  letter-spacing: 0.02em;
+  text-align: center;
+  box-shadow: 0 12px 34px rgba(12, 12, 26, 0.45);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+.rj-toast.is-on {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+.rj-copy {
+  display: inline-block;
+  margin-left: 10px;
+  padding: 3px 10px 4px;
+  font-size: 10px;
+  font-family: inherit;
+  text-transform: uppercase;
+  letter-spacing: 0.18em;
+  color: hsl(var(--muted-foreground));
+  background: transparent;
+  border: 1px solid hsl(var(--border));
+  border-radius: 999px;
+  cursor: pointer;
+  vertical-align: middle;
+  transition: color 0.2s ease, border-color 0.2s ease;
+}
+.rj-copy:hover {
+  color: hsl(var(--foreground));
+  border-color: hsl(var(--foreground));
+}
+.rj-copy:focus-visible {
+  outline: 2px solid hsl(var(--ring));
+  outline-offset: 2px;
+}
+
+.rj-surprise {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  color: hsl(var(--foreground));
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.3em;
+  opacity: 0.72;
+  transition: opacity 0.25s ease;
+}
+.rj-surprise:hover {
+  opacity: 1;
+}
+.rj-surprise:hover .rj-cta-arrow {
+  transform: translate(4px, -4px);
+}
+.rj-surprise:focus-visible {
+  outline: 2px solid hsl(var(--ring));
+  outline-offset: 5px;
+}
+
+.rj-spark {
+  position: fixed;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 90;
+  animation: rj-spark-burst 0.95s cubic-bezier(0.2, 0.7, 0.3, 1) forwards;
+}
+@keyframes rj-spark-burst {
+  0% {
+    transform: translate(0, 0) scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--dx, 0), var(--dy, -140px)) scale(0.2);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rj-toast {
+    transition: none;
+  }
+  .rj-spark {
+    animation: none !important;
+    display: none;
+  }
+}

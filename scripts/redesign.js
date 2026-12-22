@@ -893,7 +893,9 @@
   function syncNavWorkLinks() {
     var hasSection = !!document.getElementById("work");
     var showSel = hasSection ? 'a[href="#work"]' : 'a[href="/portfolio/work"]';
-    var hideSel = hasSection ? 'a[href="/portfolio/work"]' : 'a[href="#work"]';
+    // On subpages the dead #work anchor may already be rewritten to a
+    // home-relative URL — hide by suffix so both forms match.
+    var hideSel = hasSection ? 'a[href="/portfolio/work"]' : 'a[href$="#work"]';
     var links = document.querySelectorAll("header nav a, [data-rj-menu] nav a");
     for (var i = 0; i < links.length; i++) {
       var a = links[i];
@@ -1746,6 +1748,219 @@
     window.addEventListener("scroll", update, { passive: true });
   }
 
+  /* ============ FINISHING TOUCHES + ENGAGEMENT ========================== */
+
+  function fixSubpageAnchors() {
+    // Project pages ship the home-page anchor nav (#about, #services, …) but
+    // those sections only exist on index — rewrite dead anchors to the
+    // relative home URL (syncNavWorkLinks runs after this and keeps the
+    // redundant #work entry hidden on subpages).
+    if (!/\/work\/project-\d+(\.html)?$/.test(location.pathname)) return;
+    var links = document.querySelectorAll('a[href^="#"]');
+    for (var i = 0; i < links.length; i++) {
+      var a = links[i];
+      var href = a.getAttribute("href") || "";
+      if (href.length < 2) continue;
+      var id = href.slice(1);
+      var target = null;
+      try { target = document.getElementById(id); } catch (e) {}
+      if (target) continue;
+      a.setAttribute("href", "../index.html#" + id);
+    }
+  }
+
+  function ensurePageH1() {
+    // Work index page tops out at an eyebrow <h2> — promote it to the page's
+    // single <h1> (same look). React's node is hidden, never removed; the
+    // heading we add is ours.
+    var pageH1 = document.querySelector("h1");
+    var workH1 = document.querySelector("#work h1");
+    var workH2 = document.querySelector("#work h2");
+    if (!pageH1) {
+      if (!workH2 || workH1) return;
+      var h1 = document.createElement("h1");
+      h1.className = workH2.className.replace(/\breveal\b/g, "").trim();
+      h1.textContent = workH2.textContent;
+      workH2.style.display = "none";
+      workH2.parentNode.insertBefore(h1, workH2);
+    } else if (workH1 && workH2) {
+      workH2.style.display = "none";
+    }
+  }
+
+  function fixHeroHeadings() {
+    // Hero name ships as two <h1> lines ("Juwain" / "Haque") — one heading
+    // semantically: label the first with the full name, hide the second from
+    // the accessibility tree. Attributes only, so hydration stays clean.
+    var h1s = document.querySelectorAll("h1");
+    if (h1s.length < 2) return;
+    if (h1s[0].getAttribute("aria-label")) return;
+    var full = (h1s[0].textContent + " " + h1s[1].textContent).replace(/\s+/g, " ").trim();
+    h1s[0].setAttribute("aria-label", full);
+    for (var i = 1; i < h1s.length; i++) h1s[i].setAttribute("aria-hidden", "true");
+  }
+
+  function fixPageTitle() {
+    if (!/404\.html$/.test(location.pathname)) return;
+    var t = "Page not found — Juwain Haque";
+    if (document.title !== t) document.title = t;
+    var og = document.querySelector('meta[property="og:title"]');
+    if (og && og.getAttribute("content") !== t) og.setAttribute("content", t);
+  }
+
+  function rjToast(msg) {
+    var t = document.querySelector(".rj-toast");
+    if (!t) {
+      t = document.createElement("div");
+      t.className = "rj-toast";
+      t.setAttribute("role", "status");
+      t.setAttribute("aria-live", "polite");
+      document.body.appendChild(t);
+    }
+    t.textContent = msg;
+    t.classList.add("is-on");
+    clearTimeout(t.__rjTimer);
+    t.__rjTimer = setTimeout(function () { t.classList.remove("is-on"); }, 2800);
+  }
+
+  function copyText(txt, onOk) {
+    var fallback = function () {
+      var ta = document.createElement("textarea");
+      ta.value = txt;
+      ta.setAttribute("readonly", "");
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      var ok = false;
+      try { ok = document.execCommand("copy"); } catch (e) {}
+      document.body.removeChild(ta);
+      if (ok) onOk();
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(txt).then(onOk, fallback);
+    } else {
+      fallback();
+    }
+  }
+
+  function ensureCopyEmail() {
+    var link = document.querySelector('#contact a[href^="mailto:"]');
+    if (!link) return;
+    var sib = link.nextElementSibling;
+    if (sib && sib.classList && sib.classList.contains("rj-copy")) return;
+    var addr = (link.getAttribute("href") || "").replace(/^mailto:/, "");
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "rj-copy";
+    btn.textContent = "Copy";
+    btn.setAttribute("data-rj-email", addr);
+    btn.setAttribute("aria-label", "Copy email address " + addr);
+    link.parentNode.insertBefore(btn, link.nextSibling);
+    if (window.__rjCopyWired) return;
+    window.__rjCopyWired = true;
+    document.addEventListener("click", function (e) {
+      var el = e.target;
+      if (!el || !el.closest) return;
+      var b = el.closest(".rj-copy");
+      if (!b) return;
+      var email = b.getAttribute("data-rj-email");
+      if (!email) return;
+      copyText(email, function () {
+        rjToast("Email copied — " + email);
+        b.textContent = "Copied";
+        setTimeout(function () { b.textContent = "Copy"; }, 2000);
+      });
+    });
+  }
+
+  function ensureProgress() {
+    var bar = document.querySelector(".rj-progress");
+    if (!bar) {
+      bar = document.createElement("div");
+      bar.className = "rj-progress";
+      bar.setAttribute("aria-hidden", "true");
+      bar.innerHTML = "<i></i>";
+      document.body.appendChild(bar);
+    }
+    if (window.__rjProgWired) return;
+    window.__rjProgWired = true;
+    var fill = bar.querySelector("i");
+    var queued = false;
+    var update = function () {
+      queued = false;
+      var h = document.documentElement.scrollHeight - window.innerHeight;
+      var p = h > 8 ? Math.min(1, Math.max(0, window.scrollY / h)) : 0;
+      fill.style.transform = "scaleX(" + p + ")";
+    };
+    var schedule = function () {
+      if (queued) return;
+      queued = true;
+      (window.requestAnimationFrame || setTimeout)(update);
+    };
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", schedule, { passive: true });
+    update();
+  }
+
+  function ensureSurprise() {
+    // Work index only: a "Surprise me" jump into a random project.
+    if (!/\/work(\.html)?$/.test(location.pathname)) return;
+    if (document.querySelector(".rj-surprise")) return;
+    var head = document.querySelector("#work h1, #work h2");
+    if (!head || !head.parentNode) return;
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "rj-surprise";
+    btn.setAttribute("aria-label", "Open a random project");
+    btn.innerHTML = 'Surprise me <span class="rj-cta-arrow" aria-hidden="true">&rarr;</span>';
+    btn.addEventListener("click", function () {
+      var n = 1 + Math.floor(Math.random() * 7);
+      location.href = "work/project-0" + n + ".html";
+    });
+    head.parentNode.appendChild(btn);
+  }
+
+  function wireKonami() {
+    if (window.__rjKonami) return;
+    window.__rjKonami = true;
+    var seq = ["ArrowUp", "ArrowUp", "ArrowDown", "ArrowDown", "ArrowLeft", "ArrowRight", "ArrowLeft", "ArrowRight", "b", "a"];
+    var idx = 0;
+    document.addEventListener("keydown", function (e) {
+      var tag = e.target && e.target.tagName;
+      if (/^(INPUT|TEXTAREA|SELECT)$/.test(tag || "")) return;
+      var k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+      if (k === seq[idx]) {
+        idx++;
+        if (idx === seq.length) {
+          idx = 0;
+          rjEgg();
+        }
+      } else {
+        idx = k === seq[0] ? 1 : 0;
+      }
+    });
+  }
+
+  function rjEgg() {
+    rjToast("You found the secret — thanks for playing \u2728");
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    var colors = ["#8fa0ff", "#a78bfa", "#f472b6"];
+    for (var i = 0; i < 16; i++) {
+      (function (i) {
+        var d = document.createElement("span");
+        d.className = "rj-spark";
+        d.style.background = colors[i % colors.length];
+        d.style.left = 50 + (Math.random() * 36 - 18) + "vw";
+        d.style.top = 46 + (Math.random() * 16 - 8) + "vh";
+        d.style.setProperty("--dx", Math.round(Math.random() * 180 - 90) + "px");
+        d.style.setProperty("--dy", Math.round(-90 - Math.random() * 170) + "px");
+        document.body.appendChild(d);
+        setTimeout(function () { if (d.parentNode) d.parentNode.removeChild(d); }, 1200);
+      })(i);
+    }
+  }
+
   /* ======================= INIT =========================================== */
 
   var initTimer = null;
@@ -1763,7 +1978,12 @@
     // Config can land late (React caches Supabase into localStorage) —
     // re-sync the header link so a stale cached navLinks never wins.
     [700, 1800, 3500].forEach(function (t) {
-      setTimeout(function () { ensureNav(); applyRjConfig(); syncVideosBlock(); }, t);
+      setTimeout(function () {
+        ensureNav(); applyRjConfig(); syncVideosBlock();
+        fixSubpageAnchors(); syncNavWorkLinks();
+        ensurePageH1(); fixHeroHeadings(); fixPageTitle();
+        ensureCopyEmail(); ensureSurprise();
+      }, t);
     });
     ensureSocials();
     ensureMarquee();
@@ -1780,7 +2000,15 @@
     ensureFooterYear();
     ensureThemeColor();
     ensureBackToTop();
+    fixSubpageAnchors();
     syncNavWorkLinks();
+    ensurePageH1();
+    fixHeroHeadings();
+    fixPageTitle();
+    ensureCopyEmail();
+    ensureProgress();
+    ensureSurprise();
+    wireKonami();
     wireGallery();
     observeReveals();
     initScrollSpy();
