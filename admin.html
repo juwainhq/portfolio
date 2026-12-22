@@ -653,7 +653,7 @@
       { p: "location", label: "Location", type: "text" },
       { p: "favicon", label: "Favicon URL", type: "url" }
     ]},
-    { id: "theme", ico: "◐", label: "Theme", lede: "Accent theme for the whole site — the original Soft Indigo look plus four alternatives. Every theme covers both dark and light mode; Publish to apply it everywhere.", fields: [
+    { id: "theme", ico: "◐", label: "Theme", lede: "Accent theme for the whole site — the original Soft Indigo look, the classic all-black palette, plus four color alternatives. Every theme covers both dark and light mode; Publish to apply it everywhere.", fields: [
       { p: "__themes", type: "themes" }
     ]},
     { id: "hero", ico: "◆", label: "Hero", lede: "Status line, call-to-action and the corner meta lines.", fields: [
@@ -1306,6 +1306,7 @@
   /* ---------------- theme picker ---------------- */
   var THEMES = [
     { id: "original", name: "Original", dark: "#8fa0ff,#a78bfa,#f472b6", light: "#4f46e5,#6d28d9,#ad1457" },
+    { id: "black", name: "All Black", dark: "#fafafa,#d4d4d8,#a1a1aa", light: "#18181b,#3f3f46,#52525b" },
     { id: "ocean", name: "Ocean", dark: "#8fd3ff,#5ec8f5,#45e0d4", light: "#075985,#0369a1,#0f766e" },
     { id: "emerald", name: "Emerald", dark: "#6ee7b7,#34d399,#2dd4bf", light: "#047857,#065f46,#0f766e" },
     { id: "sunset", name: "Sunset", dark: "#fcd34d,#fb923c,#fb7185", light: "#b45309,#c2410c,#be123c" },
@@ -1315,7 +1316,7 @@
   function renderThemePicker() {
     var cur = getPath("rj.theme") || "original";
     var html = '<div class="group"><div class="ghead"><h3>Site theme</h3></div>' +
-      '<p class="lede" style="margin:0 0 14px">Two strips per theme: dark mode on top, light mode below. The original Soft Indigo look stays available as-is.</p>' +
+      '<p class="lede" style="margin:0 0 14px">Two strips per theme: dark mode on top, light mode below. Includes the original Soft Indigo look and the classic all-black site palette.</p>' +
       '<div class="theme-grid">';
     THEMES.forEach(function (t) {
       html +=

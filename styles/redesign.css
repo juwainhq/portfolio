@@ -2169,3 +2169,63 @@ html.light[data-rj-theme="rose"] {
     radial-gradient(48% 42% at 70% 84%, rgba(236, 72, 153, 0.12), transparent 64%),
     radial-gradient(34% 30% at 6% 74%, rgba(244, 114, 182, 0.1), transparent 68%);
 }
+
+/* All Black — the site's classic pure-black palette (pre-redesign look),
+   restated a hair off #000/#fff per the no-pure-black/white rule. Monochrome
+   silver accents; light mode flips to the original grayscale inverse. */
+:root[data-rj-theme="black"] {
+  --background: 0 0% 2%;
+  --foreground: 0 0% 97%;
+  --card: 0 0% 2%;
+  --card-foreground: 0 0% 97%;
+  --popover: 0 0% 2%;
+  --popover-foreground: 0 0% 97%;
+  --primary: 0 0% 97%;
+  --primary-foreground: 0 0% 2%;
+  --secondary: 0 0% 8%;
+  --secondary-foreground: 0 0% 97%;
+  --muted: 0 0% 8%;
+  --muted-foreground: 0 0% 55%;
+  --accent: 0 0% 8%;
+  --accent-foreground: 0 0% 97%;
+  --border: 0 0% 14%;
+  --input: 0 0% 14%;
+  --ring: 0 0% 97%;
+  --rj-indigo: #e4e4e7;
+  --rj-coral: #a1a1aa;
+  --rj-grad: linear-gradient(120deg, #fafafa 0%, #d4d4d8 45%, #a1a1aa 100%);
+  --rj-grad-text: linear-gradient(120deg, #fafafa 0%, #d4d4d8 45%, #a1a1aa 100%);
+  --rj-page-grad: linear-gradient(178deg, #050505 0%, #070707 35%, #0a0a0b 65%, #060606 100%);
+  --rj-glow: radial-gradient(44% 38% at 16% 10%, rgba(255, 255, 255, 0.06), transparent 64%),
+    radial-gradient(40% 34% at 86% 22%, rgba(255, 255, 255, 0.04), transparent 66%),
+    radial-gradient(48% 42% at 70% 84%, rgba(255, 255, 255, 0.05), transparent 64%),
+    radial-gradient(34% 30% at 6% 74%, rgba(255, 255, 255, 0.03), transparent 68%);
+}
+html.light[data-rj-theme="black"] {
+  --background: 0 0% 98%;
+  --foreground: 0 0% 7%;
+  --card: 0 0% 99%;
+  --card-foreground: 0 0% 7%;
+  --popover: 0 0% 99%;
+  --popover-foreground: 0 0% 7%;
+  --primary: 0 0% 7%;
+  --primary-foreground: 0 0% 98%;
+  --secondary: 0 0% 94%;
+  --secondary-foreground: 0 0% 7%;
+  --muted: 0 0% 94%;
+  --muted-foreground: 0 0% 42%;
+  --accent: 0 0% 94%;
+  --accent-foreground: 0 0% 7%;
+  --border: 0 0% 87%;
+  --input: 0 0% 87%;
+  --ring: 0 0% 7%;
+  --rj-indigo: #18181b;
+  --rj-coral: #52525b;
+  --rj-grad: linear-gradient(120deg, #18181b 0%, #3f3f46 45%, #52525b 100%);
+  --rj-grad-text: linear-gradient(120deg, #18181b 0%, #3f3f46 45%, #52525b 100%);
+  --rj-page-grad: linear-gradient(178deg, #fafafa 0%, #f7f7f8 35%, #f4f4f5 65%, #f8f8f8 100%);
+  --rj-glow: radial-gradient(44% 38% at 16% 10%, rgba(24, 24, 27, 0.05), transparent 64%),
+    radial-gradient(40% 34% at 86% 22%, rgba(24, 24, 27, 0.04), transparent 66%),
+    radial-gradient(48% 42% at 70% 84%, rgba(24, 24, 27, 0.04), transparent 64%),
+    radial-gradient(34% 30% at 6% 74%, rgba(24, 24, 27, 0.03), transparent 68%);
+}
