@@ -422,7 +422,7 @@
       border-left: 0;
     }
   }
-  /* ---- photo uploader ---- */
+  /* ---- dropzones (video uploader) ---- */
   .updrop {
     border: 1.5px dashed rgba(246, 246, 253, 0.28);
     border-radius: 10px;
@@ -456,6 +456,22 @@
   .upmsg { font-size: 12px; color: rgba(246, 246, 253, 0.6); }
   .upmsg.ok { color: #a5b4fc; }
   .upmsg.err { color: #fca5a5; }
+  /* inline per-row image upload */
+  .imgctl { display: grid; grid-template-columns: 64px 1fr; gap: 10px; align-items: start; }
+  .rowimg { width: 64px; height: 64px; border-radius: 6px; object-fit: cover;
+    border: 1px solid rgba(246, 246, 253, 0.22); background: rgba(255, 255, 255, 0.05); display: block; }
+  .rowimg--empty { display: flex; align-items: center; justify-content: center; text-align: center;
+    font-size: 9px; letter-spacing: 0.08em; color: rgba(246, 246, 253, 0.45);
+    background: rgba(255, 255, 255, 0.04); }
+  .imgctl__main { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+  .imgctl__row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .imgbtn { cursor: pointer; border: 1px solid rgba(246, 246, 253, 0.35); border-radius: 4px;
+    background: rgba(255, 255, 255, 0.06); color: #f6f6fd; padding: 4px 10px; font-size: 11px;
+    letter-spacing: 0.06em; text-transform: uppercase; transition: border-color 0.15s ease, background 0.15s ease; }
+  .imgbtn:hover { border-color: #f6f6fd; background: rgba(255, 255, 255, 0.1); }
+  .imgstat { font-size: 11px; color: rgba(246, 246, 253, 0.65); overflow-wrap: anywhere; }
+  .imgstat.ok { color: #a5b4fc; }
+  .imgstat.err { color: #fca5a5; }
 </style>
 </head>
 <body>
@@ -667,7 +683,7 @@
       { p: "aboutHeading", label: "Heading", type: "textarea" },
       { p: "aboutBody", label: "Body", type: "textarea" },
       { p: "aboutStatusText", label: "Status text", type: "text" },
-      { p: "rj.about.portrait", label: "Portrait image", type: "url" },
+      { p: "rj.about.portrait", label: "Portrait image", type: "image" },
       { p: "rj.about.portraitAlt", label: "Portrait alt text", type: "text" },
       { p: "rj.about.caption", label: "Portrait caption", type: "text" },
       { p: "rj.about.facts", label: "Quick facts", type: "tuplelist",
@@ -698,25 +714,22 @@
       { p: "services", label: "Services", type: "list",
         rowFields: [{ k: "number", label: "Number", type: "text" }, { k: "title", label: "Title", type: "text" }, { k: "description", label: "Description", type: "textarea" }] }
     ]},
-    { id: "work", ico: "▦", label: "Work", lede: "Archive heading, projects and the “How I Work” steps. Drag & drop a photo anywhere on this tab to add it as a project image.", fields: [
+    { id: "work", ico: "▦", label: "Work", lede: "Archive heading, projects and the “How I Work” steps. Each project card’s Upload button sets its image — or drag & drop a photo anywhere.", fields: [
       { p: "workHeading", label: "Section heading", type: "text" },
       { p: "workFooterNote", label: "Archive meta note", type: "text" },
       { p: "projects", label: "Projects", type: "list", autoFields: true },
       { p: "howIWorkHeading", label: "How I Work heading", type: "text" },
       { p: "howIWorkSteps", label: "How I Work steps", type: "list", autoFields: true }
     ]},
-    { id: "photos", ico: "▣", label: "Photos", lede: "Gallery images with captions (the lightbox set). Tip: drag & drop an image anywhere on this tab to upload it straight here.", fields: [
+    { id: "photos", ico: "▣", label: "Photos", lede: "Gallery images with captions (the lightbox set). Every card has its own Upload button with a live preview — or drag & drop an image anywhere on this tab.", fields: [
       { p: "rj.gallery", label: "Gallery", type: "list",
         rowFields: [
-          { k: "src", label: "Image", type: "url" },
+          { k: "src", label: "Image", type: "image" },
           { k: "alt", label: "Alt text", type: "text" },
           { k: "caption", label: "Caption", type: "text" },
           { k: "w", label: "Width", type: "num" },
           { k: "h", label: "Height", type: "num" }
         ] }
-    ]},
-    { id: "upload", ico: "⬆", label: "Upload", lede: "Drop a photo in — it is compressed to webp (max 1600px, under 500KB), stored in Supabase, and added straight to the section you pick. Publish to push it live.", fields: [
-      { p: "__uploader", type: "uploader" }
     ]},
     { id: "videos", ico: "▮", label: "Videos", lede: "Vertical videos for the Extras section — drop an MP4 or WebM anywhere on this tab (9:16 works best, up to 50 MB each). They land in a grid right after the photo gallery. Publish to push live.", fields: [
       { p: "rj.videos", label: "Videos", type: "list", rowFields: [
@@ -735,7 +748,7 @@
           { k: "y", label: "Year", type: "text" },
           { k: "g", label: "Genres", type: "text" },
           { k: "k", label: "Kind", type: "select", options: ["TV", "Film", "Anime"] },
-          { k: "img", label: "Poster URL", type: "url" },
+          { k: "img", label: "Poster", type: "image" },
           { k: "note", label: "Note (optional)", type: "text" }
         ] }
     ]},
@@ -752,11 +765,11 @@
           { k: "desc", label: "Description", type: "textarea" }
         ] }
     ]},
-    { id: "instagram", ico: "◎", label: "Instagram", lede: "Handle, profile URL and the six feed tiles. Drag & drop an image anywhere on this tab to add a tile.", fields: [
+    { id: "instagram", ico: "◎", label: "Instagram", lede: "Handle, profile URL and the six feed tiles. Each tile card has its own Upload button with a live preview — or drag & drop an image anywhere.", fields: [
       { p: "rj.instagram.handle", label: "Handle", type: "text" },
       { p: "rj.instagram.url", label: "Profile URL", type: "url" },
       { p: "rj.instagram.posts", label: "Feed tiles", type: "list",
-        rowFields: [{ k: "src", label: "Image", type: "url" }, { k: "alt", label: "Alt text", type: "text" }, { k: "href", label: "Post link (optional)", type: "url" }] }
+        rowFields: [{ k: "src", label: "Image", type: "image" }, { k: "alt", label: "Alt text", type: "text" }, { k: "href", label: "Post link (optional)", type: "url" }] }
     ]},
     { id: "marquee", ico: "≈", label: "Marquee", lede: "The scrolling strip between hero and About.", fields: [
       { p: "rj.marquee.items", label: "Items", type: "lineslist" }
@@ -895,6 +908,23 @@
     if (t === "url") {
       return "<input type=\"text\" inputmode=\"url\"" + data + ' placeholder="https://…" value="' + esc(value) + '" />';
     }
+    if (t === "image") {
+      var src = value == null ? "" : String(value);
+      var hasSrc = !!src.trim(); // any non-empty value: absolute URL, root-relative, or site-relative path
+      var thumb = hasSrc
+        ? '<img class="rowimg" src="' + esc(src) + '" alt="" />'
+        : '<span class="rowimg rowimg--empty" aria-hidden="true">no image</span>';
+      return (
+        '<div class="imgctl">' + thumb +
+        '<div class="imgctl__main">' +
+        "<input type=\"text\" inputmode=\"url\"" + data +
+        ' placeholder="Image URL, or upload a file" value="' + esc(src) + '" />' +
+        '<div class="imgctl__row">' +
+        '<label class="mini imgbtn">Upload<input type="file" accept="image/*" hidden data-rj-inline /></label>' +
+        '<span class="imgstat" aria-live="polite"></span>' +
+        "</div></div></div>"
+      );
+    }
     return "<input type=\"text\"" + data + ' value="' + esc(value == null ? "" : value) + '" />';
   }
 
@@ -926,7 +956,11 @@
       }
     });
     return keys.map(function (k) {
-      return { k: k, label: k.replace(/([A-Z])/g, " $1").replace(/^./, function (c) { return c.toUpperCase(); }), type: "text" };
+      var type = "text";
+      if (k === "image" || k === "img" || k === "src") type = "image";
+      else if (k === "url" || k === "href") type = "url";
+      else if (k === "description" || k === "note") type = "textarea";
+      return { k: k, label: k.replace(/([A-Z])/g, " $1").replace(/^./, function (c) { return c.toUpperCase(); }), type: type };
     });
   }
 
@@ -1042,54 +1076,65 @@
     return html;
   }
 
-  /* ================= photo uploader ================= */
-  /* Drop a photo -> client-side webp compression (<=1600px, <=500KB) ->
-     Supabase Storage (project-images bucket, authenticated insert) ->
-     inserted straight into the chosen config list. Publish pushes it live. */
-  var pendingFile = null;
+  /* ================= inline row image uploads ================= */
+  /* Every image field (photos src, instagram src, watchlist poster, work
+     image, About portrait) renders an Upload button inside its row card.
+     Flow: objectURL preview on the row thumb instantly -> webp compress
+     (<=1600px, <=500KB) -> Supabase Storage photos/<ts>-<name>.webp ->
+     the row's URL input (which marks the tab dirty). Publish pushes live. */
   var pendingVidFile = null;
   var pendingVidUrl = null;
-  var pendingUrl = null;
 
-  function renderUploader() {
-    return (
-      '<div class="group"><div class="ghead"><h3>Upload a photo</h3></div>' +
-      '<div class="field"><label for="upDest">Add it to</label>' +
-      '<select id="upDest">' +
-      '<option value="gallery">Photos gallery (the lightbox grid)</option>' +
-      '<option value="instagram">Instagram feed tile</option>' +
-      '<option value="portrait">About portrait (replaces the current one)</option>' +
-      "</select></div>" +
-      '<div class="field"><label for="upCaption">Caption</label>' +
-      '<input type="text" id="upCaption" placeholder="Shown under the photo; also used as alt text" /></div>' +
-      '<div class="updrop" id="upDrop">' +
-      '<input type="file" id="upFile" accept="image/*" />' +
-      '<p class="uphint">Drop an image here, or pick one above · auto-compressed to webp · max 1600px · under 500KB</p>' +
-      "</div>" +
-      '<div class="upprev" id="upPrev" hidden><img alt="Preview" /><span id="upInfo"></span></div>' +
-      '<div class="uprow"><button type="button" class="mini upgo" data-act="upgo" id="upGo" disabled>Upload to site</button>' +
-      '<span class="upmsg" id="upMsg"></span></div>' +
-      "</div>"
-    );
-  }
+  function handleInlineImage(fileInput) {
+    var file = fileInput.files && fileInput.files[0];
+    var wrap = fileInput.closest ? fileInput.closest(".imgctl") : null;
+    if (!file || !wrap) return;
+    var stat = wrap.querySelector(".imgstat");
+    var urlField = wrap.querySelector("[data-path]");
+    var say = function (text, cls) {
+      if (stat) { stat.textContent = text; stat.className = "imgstat" + (cls ? " " + cls : ""); }
+    };
+    if (!/^image\//.test(file.type)) { say("Not an image file", "err"); return; }
+    if (fileInput.dataset.rjbusy) return; // one upload at a time per card
+    fileInput.dataset.rjbusy = "1";
 
-  function previewUpload(file) {
-    if (!file) return;
-    if (!/^image\//.test(file.type)) {
-      $("upMsg").textContent = "Please choose an image file.";
-      $("upMsg").className = "upmsg err";
-      return;
+    // instant preview on the row thumb - you see exactly what will be set
+    var imgEl = wrap.querySelector("img.rowimg");
+    if (!imgEl) {
+      imgEl = document.createElement("img");
+      imgEl.className = "rowimg";
+      imgEl.alt = "";
+      wrap.insertBefore(imgEl, wrap.firstChild);
+      var ph = wrap.querySelector(".rowimg--empty");
+      if (ph) ph.remove();
     }
-    pendingFile = file;
-    if (pendingUrl) URL.revokeObjectURL(pendingUrl);
-    pendingUrl = URL.createObjectURL(file);
-    var prev = $("upPrev");
-    prev.querySelector("img").src = pendingUrl;
-    $("upInfo").textContent = file.name + " · " + Math.max(1, Math.round(file.size / 1024)) + " KB";
-    prev.hidden = false;
-    $("upGo").disabled = false;
-    $("upMsg").textContent = "";
-    $("upMsg").className = "upmsg";
+    var objUrl = URL.createObjectURL(file);
+    imgEl.src = objUrl;
+    say("\u2026 " + (file.size > 1024 * 1024 ? Math.round(file.size / 1048576) + " MB" : Math.max(1, Math.round(file.size / 1024)) + " KB") + " \u00b7 compressing\u2026");
+    compressImage(file)
+      .then(function (out) {
+        say("Uploading\u2026");
+        var path = "photos/" + Date.now() + "-" + slugify(file.name) + ".webp";
+        return storageUpload(path, out.blob).then(function (url) { return { url: url, path: path }; });
+      })
+      .then(function (r) {
+        if (urlField) {
+          urlField.value = r.url;
+          urlField.dispatchEvent(new Event("input", { bubbles: true }));
+        }
+        imgEl.src = r.url;
+        say("\u2713 Uploaded \u00b7 " + r.path, "ok");
+        toast("Uploaded \u00b7 " + r.path);
+        URL.revokeObjectURL(objUrl);
+        setTimeout(function () { if (stat && /^\u2713/.test(stat.textContent)) say(""); }, 4000);
+        fileInput.value = "";
+        delete fileInput.dataset.rjbusy;
+      })
+      .catch(function (e) {
+        say("Failed: " + (e && e.message ? e.message : e), "err");
+        toast("Upload failed", true);
+        delete fileInput.dataset.rjbusy;
+      });
   }
 
   function compressImage(file) {
@@ -1164,63 +1209,6 @@
         .replace(/^-+|-+$/g, "")
         .slice(0, 40) || "photo"
     );
-  }
-
-  function doUpload() {
-    if (!pendingFile) return;
-    var file = pendingFile;
-    var dest = $("upDest").value;
-    var caption = ($("upCaption").value || "").trim();
-    var go = $("upGo");
-    var msg = $("upMsg");
-    go.disabled = true;
-    msg.className = "upmsg";
-    msg.textContent = "Compressing…";
-    compressImage(file)
-      .then(function (out) {
-        msg.textContent = "Uploading…";
-        var path = "photos/" + Date.now() + "-" + slugify(file.name) + ".webp";
-        return storageUpload(path, out.blob).then(function (url) {
-          var destLabel;
-          if (dest === "gallery") {
-            ensureRjPath("rj.gallery");
-            var g = getPath("rj.gallery");
-            if (!Array.isArray(g)) g = [];
-            g.push({ src: url, alt: caption || "Uploaded photo", caption: caption || "Untitled photo", w: out.w, h: out.h });
-            setPath("rj.gallery", g);
-            markDirty("photos");
-            destLabel = "Photos gallery";
-          } else if (dest === "instagram") {
-            ensureRjPath("rj.instagram.posts");
-            var p = getPath("rj.instagram.posts");
-            if (!Array.isArray(p)) p = [];
-            p.push({ src: url, alt: caption || "Instagram post", href: "" });
-            setPath("rj.instagram.posts", p);
-            markDirty("instagram");
-            destLabel = "Instagram feed";
-          } else {
-            ensureRjPath("rj.about.portrait");
-            setPath("rj.about.portrait", url);
-            if (caption) setPath("rj.about.portraitAlt", caption);
-            markDirty("about");
-            destLabel = "About portrait";
-          }
-          msg.className = "upmsg ok";
-          msg.textContent = "\u2713 Added to " + destLabel + " — press Publish to push it live";
-          toast("Uploaded \u00b7 " + destLabel);
-          pendingFile = null;
-          var fi = $("upFile");
-          if (fi) fi.value = "";
-          var prev = $("upPrev");
-          if (prev) prev.hidden = true;
-        });
-      })
-      .catch(function (e) {
-        msg.className = "upmsg err";
-        msg.textContent = "Upload failed: " + (e && e.message ? e.message : e);
-        toast("Upload failed", true);
-        go.disabled = false;
-      });
   }
 
   /* ---------------- vertical video uploader ---------------- */
@@ -1349,16 +1337,8 @@
     if (tabId === "instagram") return { kind: "image", tab: "instagram", label: "Instagram feed" };
     if (tabId === "about") return { kind: "image", tab: "about", label: "About portrait" };
     if (tabId === "work") return { kind: "image", tab: "work", label: "Work project" };
-    if (tabId === "upload") {
-      var sel = $("upDest");
-      var d = sel ? sel.value : "gallery";
-      return {
-        kind: "image",
-        tab: d === "instagram" ? "instagram" : d === "portrait" ? "about" : "photos",
-        label: sel ? sel.selectedOptions[0].text : "Photos gallery",
-      };
-    }
-    return null;
+    // every other tab: images land in the Photos gallery (stated in the overlay)
+    return { kind: "image", tab: "photos", label: "Photos gallery" };
   }
 
   var dropBusy = false;
@@ -1468,7 +1448,7 @@
 
   document.addEventListener("dragover", function (e) {
     if (!hasFiles(e)) return;
-    if (e.target.closest && e.target.closest("#upDrop, #vidDrop")) return; // local zones handle themselves
+    if (e.target.closest && e.target.closest("#vidDrop")) return; // local zones handle themselves
     var type = (e.dataTransfer.items && e.dataTransfer.items[0] && e.dataTransfer.items[0].type) || "";
     var t = mediaTargetFor(state.tab, type);
     if (!t) { hideDropOverlay(); return; }
@@ -1480,7 +1460,7 @@
   });
   document.addEventListener("drop", function (e) {
     if (!hasFiles(e)) return;
-    if (e.target.closest && e.target.closest("#upDrop, #vidDrop")) return;
+    if (e.target.closest && e.target.closest("#vidDrop")) return;
     var file = e.dataTransfer.files && e.dataTransfer.files[0];
     if (!file) return;
     var t = mediaTargetFor(state.tab, file.type);
@@ -1502,7 +1482,7 @@
     identity: "design", theme: "design",
     hero: "page", about: "page", journey: "page", beyond: "page", availability: "page",
     stats: "page", services: "page", work: "page", contact: "page",
-    photos: "media", upload: "media", videos: "media",
+    photos: "media", videos: "media",
     watchlist: "content", repos: "content", instagram: "content", marquee: "content",
     nav: "settings", socials: "settings", sections: "settings", footer: "settings"
   };
@@ -1572,8 +1552,7 @@
       else if (f.type === "sections") html += renderSections(f);
     });
     tab.fields.forEach(function (f) {
-      if (f.type === "uploader") html += renderUploader(f);
-      else if (f.type === "videoUploader") html += renderVideoUploader(f);
+      if (f.type === "videoUploader") html += renderVideoUploader(f);
       else if (f.type === "themes") html += renderThemePicker(f);
     });
 
@@ -1812,39 +1791,34 @@
   function closeJson() { $("jsonModal").classList.remove("show"); jsonTarget = null; }
 
   /* ================= events ================= */
-  /* photo uploader events (delegated — the editor re-renders per tab) */
+  /* upload events (delegated — the editor re-renders per tab) */
   $("editor").addEventListener("click", function (e) {
     var btn = e.target.closest("[data-act]");
     if (!btn) return;
     var act = btn.getAttribute("data-act");
-    if (act === "uppick") {
-      var fi = $("upFile");
-      if (fi) fi.click();
-    } else if (act === "upgo") {
-      doUpload();
-    } else if (act === "vidgo") {
+    if (act === "vidgo") {
       doVideoUpload();
     }
   });
   $("editor").addEventListener("change", function (e) {
-    if (e.target && e.target.id === "upFile") previewUpload(e.target.files && e.target.files[0]);
+    if (e.target && e.target.hasAttribute && e.target.hasAttribute("data-rj-inline")) handleInlineImage(e.target);
     if (e.target && e.target.id === "vidFile") previewVideo(e.target.files && e.target.files[0]);
   });
   $("editor").addEventListener("dragover", function (e) {
-    var d = e.target.closest ? e.target.closest("#upDrop, #vidDrop") : null;
+    var d = e.target.closest ? e.target.closest("#vidDrop") : null;
     if (d) { e.preventDefault(); d.classList.add("over"); }
   });
   $("editor").addEventListener("dragleave", function (e) {
-    var d = e.target.closest ? e.target.closest("#upDrop, #vidDrop") : null;
+    var d = e.target.closest ? e.target.closest("#vidDrop") : null;
     if (d && (!e.relatedTarget || !d.contains(e.relatedTarget))) d.classList.remove("over");
   });
   $("editor").addEventListener("drop", function (e) {
-    var d = e.target.closest ? e.target.closest("#upDrop, #vidDrop") : null;
+    var d = e.target.closest ? e.target.closest("#vidDrop") : null;
     if (!d) return;
     e.preventDefault();
     d.classList.remove("over");
     var f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
-    if (f) { if (d.id === "vidDrop") previewVideo(f); else previewUpload(f); }
+    if (f) previewVideo(f);
   });
 
   $("tabs").addEventListener("click", function (e) {
