@@ -256,6 +256,73 @@
     return (n < 10 ? "0" : "") + n;
   }
 
+  /* Phase 2 keeps the home narrative to five primary sections. The same
+     redesign layer still serves /extras, /work and project pages, so all
+     home-only cleanup and ordering is explicitly scoped by pathname. */
+  var HOME_SECTION_ORDER = ["hero", "work", "services", "about", "contact"];
+  var HOME_INJECTED_IDS = [
+    "instagram", "rj-stats", "rj-journey", "rj-extras", "rj-beyond",
+    "rj-availability",
+  ];
+
+  function isHomePage() {
+    var path = window.location.pathname;
+    return path === "/" || path === "/index.html" ||
+      path === "/portfolio" || path === "/portfolio/" ||
+      path === "/portfolio/index.html";
+  }
+
+  function enforceHomeLayout() {
+    if (!isHomePage()) return;
+    var main = document.querySelector("main");
+    if (!main) return;
+
+    // Remove anything an earlier config/script pass may have injected. Do
+    // not touch the dedicated extras host or any non-home page.
+    for (var i = 0; i < HOME_INJECTED_IDS.length; i++) {
+      var injected = document.getElementById(HOME_INJECTED_IDS[i]);
+      if (injected && main.contains(injected) && injected.parentNode) {
+        injected.parentNode.removeChild(injected);
+      }
+    }
+    var strips = main.querySelectorAll(".rj-marquee");
+    for (var s = 0; s < strips.length; s++) {
+      if (strips[s].parentNode) strips[s].parentNode.removeChild(strips[s]);
+    }
+
+    // The React home page owns these five sections. Remove legacy direct
+    // sections (Highlights, How I Work, etc.) if a client-side transition
+    // left them behind, then restore the requested order idempotently.
+    var kids = main.children;
+    for (var k = kids.length - 1; k >= 0; k--) {
+      var child = kids[k];
+      if (child.tagName === "SECTION" && HOME_SECTION_ORDER.indexOf(child.id) === -1) {
+        main.removeChild(child);
+      }
+    }
+
+    var desired = [];
+    for (var d = 0; d < HOME_SECTION_ORDER.length; d++) {
+      var section = document.getElementById(HOME_SECTION_ORDER[d]);
+      if (!section || section.parentNode !== main) continue;
+      // Cached config must not hide a section from the fixed home narrative.
+      if (section.style.display === "none") section.style.display = "";
+      desired.push(section);
+    }
+
+    var current = [];
+    for (var c = 0; c < main.children.length; c++) {
+      if (main.children[c].tagName === "SECTION") current.push(main.children[c]);
+    }
+    var changed = current.length !== desired.length;
+    for (var q = 0; !changed && q < desired.length; q++) {
+      if (current[q] !== desired[q]) changed = true;
+    }
+    if (!changed) return;
+    for (var r = 0; r < desired.length; r++) main.appendChild(desired[r]);
+    if (window.__rjSpyResort) window.__rjSpyResort();
+  }
+
   /* ======================= REVEAL ON SCROLL =============================== */
 
   var revealObserver = null;
@@ -426,6 +493,14 @@
 
   function syncExtrasNav(nav, isMobile) {
     if (!nav) return;
+    if (isHomePage()) {
+      // There is no #rj-extras section on the simplified home page. Remove
+      // both injected and stale cached hash links, while leaving any explicit
+      // page link to /extras untouched.
+      var homeExtras = nav.querySelectorAll('a[href="#rj-extras"]');
+      for (var h = 0; h < homeExtras.length; h++) removeNavLink(homeExtras[h]);
+      return;
+    }
     // Legacy links superseded by the merged Extras section (stale config caches).
     var legacy = nav.querySelectorAll('a[href="#photos"], a[href="#rj-repos"]');
     for (var l = 0; l < legacy.length; l++) removeNavLink(legacy[l]);
@@ -1609,6 +1684,11 @@
   }
 
   function applySectionOrder() {
+    if (isHomePage()) {
+      // Home order is a product requirement, not an admin/cache setting.
+      enforceHomeLayout();
+      return;
+    }
     var main = document.querySelector("main");
     if (!main) return;
     var orderIds = readSectionOrderConfig() || SECTION_ORDER_DEFAULT;
@@ -1730,11 +1810,17 @@
 
   function tagHeroCtas() {
     // Hero CTA links are React-owned; tag them structurally so the unified
-    // display-CTA styles apply (and re-apply after config re-renders).
-    var about = document.getElementById("about");
-    if (!about) return;
-    var el = about.previousElementSibling;
-    while (el && el.tagName !== "SECTION") el = el.previousElementSibling;
+    // display-CTA styles apply (and re-apply after config re-renders). Use
+    // the hero itself rather than assuming About immediately follows it.
+    var el = document.querySelector("main > section.rj-hero");
+    if (!el) {
+      // Preserve the legacy preview-page lookup, but never treat a project's
+      // own header section (which also receives a generic id) as the home hero.
+      var about = document.getElementById("about");
+      if (!about) return;
+      el = about.previousElementSibling;
+      while (el && el.tagName !== "SECTION") el = el.previousElementSibling;
+    }
     if (!el) return;
     var links = el.querySelectorAll("a.group");
     for (var i = 0; i < links.length; i++) {
@@ -1977,11 +2063,12 @@
     if (!document.body) return;
     applyRjConfig();
     ensureSectionIds();
+    enforceHomeLayout();
     ensureSectionHeadings();
     tagHeroCtas();
     initHeaderState();
     ensureAbout();
-    ensureFeed();
+    if (!isHomePage()) ensureFeed();
     ensureNav();
     // Config can land late (React caches Supabase into localStorage) —
     // re-sync the header link so a stale cached navLinks never wins.
@@ -1994,16 +2081,19 @@
       }, t);
     });
     ensureSocials();
-    ensureMarquee();
-    ensureStats();
-    ensureJourney();
-    ensureBeyond();
-    ensureExtras();
-    ensureAvailability();
+    if (!isHomePage()) {
+      ensureMarquee();
+      ensureStats();
+      ensureJourney();
+      ensureBeyond();
+      ensureExtras();
+      ensureAvailability();
+    }
     ensureReveals();
     ensureProjectPager();
     armSectionOrder();
-    syncSectionVisibility();
+    if (!isHomePage()) syncSectionVisibility();
+    enforceHomeLayout();
     ensureClock();
     ensureFooterYear();
     ensureThemeColor();

@@ -264,11 +264,9 @@ export const defaultConfig: SiteConfig = {
 
   sections: [
     { id: "hero", label: "Hero", visible: true },
-    { id: "about", label: "About", visible: true },
-    { id: "services", label: "Services", visible: true },
     { id: "work", label: "Selected Work", visible: true },
-    { id: "highlights", label: "Highlights", visible: true },
-    { id: "how-i-work", label: "How I Work", visible: true },
+    { id: "services", label: "Services", visible: true },
+    { id: "about", label: "About", visible: true },
     { id: "contact", label: "Contact", visible: true },
   ],
 };
