@@ -105,6 +105,20 @@ export function FeaturedWork() {
               </span>
             </div>
           </Link>
+          <Link
+            href="/poster-peel"
+            className="group mt-8 flex flex-wrap items-center gap-x-5 gap-y-3 border-t border-foreground/10 pt-6"
+          >
+            <span className="text-[10px] uppercase tracking-[0.25em] text-muted-foreground">
+              Interactive study
+            </span>
+            <span className="font-display text-2xl md:text-3xl tracking-tight">
+              Poster Peel
+            </span>
+            <span className="ml-auto flex items-center gap-2 text-[10px] uppercase tracking-[0.25em] text-muted-foreground transition-colors duration-300 group-hover:text-foreground">
+              Drag the layers <span aria-hidden="true">↗</span>
+            </span>
+          </Link>
         </div>
       </div>
     </section>
