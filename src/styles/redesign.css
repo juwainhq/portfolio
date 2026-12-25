@@ -2340,6 +2340,40 @@ html.light[data-rj-theme="black"] {
   }
 }
 
+/* Short phones need a little more vertical clearance for the g-1 poster.
+   Keep the normal phone and desktop compositions untouched. */
+@media (max-width: 767px) and (max-height: 700px) {
+  .rj-hero {
+    padding-top: 5rem;
+    padding-bottom: 1rem;
+  }
+  .rj-hero-center {
+    gap: 1rem;
+    margin-top: 0.5rem;
+    margin-bottom: 0.5rem;
+  }
+  .rj-hero-subtitle {
+    margin-top: 1rem;
+  }
+  .rj-hero-poster {
+    width: 42vw;
+  }
+  .rj-hero-bottom {
+    gap: 1rem;
+  }
+  .rj-hero-bottom .rj-hero-cta {
+    gap: 0.5rem;
+  }
+  .rj-hero-bottom .rj-hero-cta > span:first-child {
+    font-size: 10px;
+    line-height: 1.2;
+    letter-spacing: 0.2em;
+  }
+  .rj-hero-bottom > div:last-child {
+    gap: 0.5rem;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .rj-toast {
     transition: none;

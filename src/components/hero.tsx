@@ -28,7 +28,7 @@ export function Hero() {
   return (
     <section
       ref={containerRef}
-      className="relative min-h-[100svh] flex flex-col justify-between px-6 md:px-10 lg:px-16 pt-28 md:pt-32 pb-8 md:pb-10 overflow-hidden"
+      className="rj-hero relative min-h-[100svh] flex flex-col justify-between px-6 md:px-10 lg:px-16 pt-28 md:pt-32 pb-8 md:pb-10 overflow-hidden"
     >
       {/* Top meta row */}
       <div className="relative z-10 flex items-start justify-between gap-6">
@@ -56,7 +56,7 @@ export function Hero() {
       </div>
 
       {/* Center — the name + featured poster */}
-      <div className="relative z-10 flex-1 flex flex-col lg:flex-row lg:items-center gap-8 lg:gap-10 xl:gap-14 my-4 sm:my-8 md:my-0">
+      <div className="rj-hero-center relative z-10 flex-1 flex flex-col lg:flex-row lg:items-center gap-8 lg:gap-10 xl:gap-14 my-4 sm:my-8 md:my-0">
         <div className="flex flex-col justify-center flex-1 min-w-0">
           {nameParts.map((part, i) => (
             <div key={i} className="overflow-hidden">
@@ -71,7 +71,7 @@ export function Hero() {
 
           {/* Subtitle row directly under the name */}
           <div
-            className="animate-in mt-8 md:mt-10 flex items-center gap-4 md:gap-6"
+            className="rj-hero-subtitle animate-in mt-8 md:mt-10 flex items-center gap-4 md:gap-6"
             style={{ opacity: 0, transitionDelay: "320ms" }}
           >
             <span className="h-px w-8 md:w-12 bg-foreground/60" aria-hidden="true" />
@@ -84,7 +84,7 @@ export function Hero() {
         {/* Featured poster — “Always The Best” (g-1). The Poster Peel
             layers attach here in a later phase. */}
         <div
-          className="animate-in w-[60vw] sm:w-[52vw] md:w-[42vw] lg:w-[30vw] xl:w-[26vw] max-w-[420px] shrink-0"
+          className="rj-hero-poster animate-in w-[60vw] sm:w-[52vw] md:w-[42vw] lg:w-[30vw] xl:w-[26vw] max-w-[420px] shrink-0"
           style={{ opacity: 0, transitionDelay: "440ms" }}
         >
           <div className="relative aspect-[4/5] overflow-hidden bg-white/5">
@@ -102,7 +102,7 @@ export function Hero() {
       </div>
 
       {/* Bottom row — meta + CTAs */}
-      <div className="relative z-10 flex items-end justify-between gap-6">
+      <div className="rj-hero-bottom relative z-10 flex items-end justify-between gap-6">
         <div
           className="animate-in flex flex-col gap-1"
           style={{ opacity: 0, transitionDelay: "500ms" }}
