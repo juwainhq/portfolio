@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="robots" content="noindex, nofollow" />
+<title>Admin sign in — Juwain Haque</title>
+<style>
+  :root {
+    --bg: #141436;
+    --bg-2: #1b1b45;
+    --fg: #f6f6fd;
+    --muted: #a9a9c9;
+    --line: rgba(246, 246, 253, 0.14);
+    --ring: #8fa0ff;
+    --grad: linear-gradient(120deg, #8fa0ff 0%, #a78bfa 45%, #f472b6 100%);
+    --danger: #ff9db3;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    margin: 0;
+    font: 15px/1.55 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    color: var(--fg);
+    background:
+      radial-gradient(1100px 600px at 12% -8%, rgba(99, 102, 241, 0.28), transparent 60%),
+      radial-gradient(900px 520px at 100% 100%, rgba(167, 139, 250, 0.18), transparent 55%),
+      var(--bg);
+    display: grid;
+    place-items: center;
+    padding: 24px;
+  }
+  .card {
+    width: min(400px, 100%);
+    background: rgba(27, 27, 69, 0.82);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 30px 28px 26px;
+    box-shadow: 0 30px 80px rgba(0, 0, 0, 0.35);
+  }
+  .brand {
+    font-size: 11px;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+  h1 {
+    font-size: 22px;
+    line-height: 1.2;
+    margin: 0 0 4px;
+    font-weight: 650;
+    letter-spacing: -0.01em;
+  }
+  .sub { color: var(--muted); font-size: 13px; margin: 0 0 22px; }
+  label {
+    display: block;
+    font-size: 11px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin: 14px 0 6px;
+  }
+  input {
+    width: 100%;
+    padding: 11px 12px;
+    border-radius: 9px;
+    border: 1px solid var(--line);
+    background: rgba(20, 20, 54, 0.8);
+    color: var(--fg);
+    font-size: 15px;
+    outline: none;
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+  input:focus {
+    border-color: var(--ring);
+    box-shadow: 0 0 0 3px rgba(143, 160, 255, 0.22);
+  }
+  button {
+    width: 100%;
+    margin-top: 20px;
+    padding: 12px;
+    border: 0;
+    border-radius: 9px;
+    background: var(--grad);
+    color: #141436;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: transform 0.12s, filter 0.15s;
+  }
+  button:hover { filter: brightness(1.06); }
+  button:active { transform: translateY(1px); }
+  button:disabled { opacity: 0.6; cursor: wait; }
+  .err {
+    display: none;
+    margin-top: 14px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    background: rgba(255, 157, 179, 0.12);
+    border: 1px solid rgba(255, 157, 179, 0.4);
+    color: var(--danger);
+    font-size: 13px;
+  }
+  .err.show { display: block; }
+  .foot {
+    margin-top: 18px;
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .foot a { color: var(--muted); text-decoration: none; }
+  .foot a:hover { color: var(--fg); text-decoration: underline; }
+  .note { font-size: 11.5px; color: var(--muted); margin-top: 14px; opacity: 0.8; }
+</style>
+</head>
+<body>
+  <main class="card">
+    <p class="brand">Juwain Haque · Studio</p>
+    <h1>Admin sign in</h1>
+    <p class="sub">Edit the site config and publish it live.</p>
+    <form id="form" novalidate>
+      <label for="email">Email</label>
+      <input id="email" name="email" type="email" autocomplete="username" placeholder="you@example.com" required />
+      <label for="password">Password</label>
+      <input id="password" name="password" type="password" autocomplete="current-password" placeholder="••••••••" required />
+      <div class="err" id="err" role="alert"></div>
+      <button id="btn" type="submit">Sign in</button>
+    </form>
+    <div class="foot">
+      <a href="../index.html">← Back to site</a>
+      <span>Authorized users only</span>
+    </div>
+    <p class="note">Publishing writes to the site's config table — only the owner's account is allowed by database policy.</p>
+  </main>
+<script>
+(function () {
+  var SUPA_URL = "https://pqzjbvtkubgvaytofjop.supabase.co";
+  var SUPA_KEY = "sb_publishable_G3GxhiMtpaAPBKfdXb55pQ_204QXN2B";
+
+  try {
+    var s = JSON.parse(sessionStorage.getItem("rj-admin-session") || "null");
+    if (s && s.access_token && (!s.expires_at || s.expires_at > Date.now() + 5000)) {
+      location.replace("../admin.html");
+      return;
+    }
+  } catch (e) {}
+
+  var form = document.getElementById("form");
+  var err = document.getElementById("err");
+  var btn = document.getElementById("btn");
+
+  form.addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    err.classList.remove("show");
+    var email = document.getElementById("email").value.trim();
+    var password = document.getElementById("password").value;
+    if (!email || !password) {
+      err.textContent = "Enter your email and password.";
+      err.classList.add("show");
+      return;
+    }
+    btn.disabled = true;
+    btn.textContent = "Signing in…";
+    fetch(SUPA_URL + "/auth/v1/token?grant_type=password", {
+      method: "POST",
+      headers: { apikey: SUPA_KEY, "Content-Type": "application/json" },
+      body: JSON.stringify({ email: email, password: password }),
+    })
+      .then(function (r) {
+        return r.json().then(function (j) {
+          if (!r.ok) throw new Error(j && j.error_description || j && j.msg || j && j.message || "Sign in failed (" + r.status + ")");
+          return j;
+        });
+      })
+      .then(function (session) {
+        sessionStorage.setItem(
+          "rj-admin-session",
+          JSON.stringify({
+            access_token: session.access_token,
+            refresh_token: session.refresh_token,
+            expires_at: Date.now() + (session.expires_in || 3600) * 1000,
+            email: (session.user && session.user.email) || email,
+          })
+        );
+        location.replace("../admin.html");
+      })
+      .catch(function (e) {
+        btn.disabled = false;
+        btn.textContent = "Sign in";
+        err.textContent =
+          /fetch|network|load/i.test(String(e && e.message))
+            ? "Can't reach the auth service — check your connection."
+            : String((e && e.message) || "Sign in failed.");
+        err.classList.add("show");
+      });
+  });
+})();
+</script>
+</body>
+</html>

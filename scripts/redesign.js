@@ -1283,9 +1283,17 @@
 
   function ensureExtras() {
     if (document.getElementById("rj-extras")) return;
-    if (!document.getElementById("about")) return; // home page only
-    var anchor = document.getElementById("instagram") || document.getElementById("contact");
-    if (!anchor || !anchor.parentNode) return;
+    // Home page (anchor flow) or the dedicated /extras host.
+    var host = document.getElementById("rj-extras-host");
+    var anchor = null;
+    if (host) {
+      /* extras page — inject straight into the host section */
+    } else if (document.getElementById("about")) {
+      anchor = document.getElementById("instagram") || document.getElementById("contact");
+      if (!anchor || !anchor.parentNode) return;
+    } else {
+      return;
+    }
 
     var rp = CONFIG.repos || {};
     var wl = CONFIG.watchlist || {};
@@ -1358,7 +1366,8 @@
       "</div></div>" +
       blocks +
       "</div>";
-    anchor.parentNode.insertBefore(sec, anchor);
+    if (host) host.appendChild(sec);
+    else anchor.parentNode.insertBefore(sec, anchor);
     wireVideoCards(sec);
 
     // Drag-to-scroll the rail (mouse + touch are native).
