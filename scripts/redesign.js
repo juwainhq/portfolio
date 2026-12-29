@@ -1184,7 +1184,8 @@
 
   /* ======================= EXTRAS (merged section) ======================= */
   /* One section grouping the side-content blocks: the photo gallery, the
-     vertical videos, the GitHub repositories and the Off Course rail. */
+     vertical videos and the GitHub repositories. The Off Course watchlist used
+     to live here too; it now has its own section (see ensureOffCourse). */
 
   function videosBlockHtml() {
     var vids = CONFIG.videos || [];
@@ -1288,9 +1289,7 @@
     if (!anchor || !anchor.parentNode) return;
 
     var rp = CONFIG.repos || {};
-    var wl = CONFIG.watchlist || {};
     var repoItems = rp.items || [];
-    var wlItems = wl.items || [];
     var gallery = galleryHtml();
 
     var blocks = "";
@@ -1317,33 +1316,6 @@
         '<div class="rj-repos__list">' + reposRowsHtml(repoItems) + "</div>" +
         "</div>";
     }
-    if (wlItems.length) {
-      blocks +=
-        '<div class="rj-xblock" id="rj-x-shows">' +
-        '<div class="rj-xblock__head rj-reveal">' +
-        '<span class="rj-eyebrow">Off Course</span>' +
-        '<h3 class="rj-xblock__title font-display">For the love of good stories.</h3>' +
-        '<p class="rj-watchlist__tag">One watchlist, many feelings &mdash; shows, films and anime, ranked by vibe, not by rule.</p>' +
-        '<a class="rj-watchlist__cta" href="' +
-        wl.url +
-        '" target="_blank" rel="noopener noreferrer"><span>Open full watchlist</span><span class="rj-cta-arrow" aria-hidden="true">\u2197</span></a>' +
-        "</div>" +
-        '<div class="rj-watchlist__strip" aria-hidden="true"></div>' +
-        '<div class="rj-watchlist__rail">' +
-        watchlistCardsHtml(wl, wlItems) +
-        "</div>" +
-        '<div class="rj-watchlist__strip" aria-hidden="true"></div>' +
-        '<div class="rj-watchlist__foot">' +
-        '<span class="rj-watchlist__count">' +
-        (wl.count || wlItems.length) +
-        " titles</span>" +
-        '<span class="rj-dot" aria-hidden="true"></span><span>TV</span>' +
-        '<span class="rj-dot" aria-hidden="true"></span><span>Films</span>' +
-        '<span class="rj-dot" aria-hidden="true"></span><span>Anime</span>' +
-        "</div>" +
-        "</div>";
-    }
-
     var sec = document.createElement("section");
     sec.id = "rj-extras";
     sec.className = "rj-section";
@@ -1354,51 +1326,102 @@
       '<span class="rj-eyebrow">Extras</span>' +
       '<div class="rj-head__row">' +
       '<h2 class="rj-h2 font-display">The fun stuff.</h2>' +
-      '<p class="rj-head__sub">Photography, code and the watchlist \u2014 everything that lives outside the work.</p>' +
+      '<p class="rj-head__sub">Photography and code \u2014 everything that lives outside the work.</p>' +
       "</div></div>" +
       blocks +
       "</div>";
     anchor.parentNode.insertBefore(sec, anchor);
     wireVideoCards(sec);
+  }
 
-    // Drag-to-scroll the rail (mouse + touch are native).
-    var rail = sec.querySelector(".rj-watchlist__rail");
-    if (rail) {
-      var down = false,
-        startX = 0,
-        startScroll = 0,
-        moved = false;
-      rail.addEventListener("pointerdown", function (e) {
-        down = true;
-        moved = false;
-        startX = e.clientX;
-        startScroll = rail.scrollLeft;
-        rail.classList.add("is-dragging");
-      });
-      rail.addEventListener("pointermove", function (e) {
-        if (!down) return;
-        var dx = e.clientX - startX;
-        if (Math.abs(dx) > 4) moved = true;
-        rail.scrollLeft = startScroll - dx;
-      });
-      var release = function () {
-        down = false;
-        rail.classList.remove("is-dragging");
-      };
-      rail.addEventListener("pointerup", release);
-      rail.addEventListener("pointerleave", release);
-      // A drag shouldn't fire as a click.
-      rail.addEventListener(
-        "click",
-        function (e) {
-          if (moved) {
-            e.preventDefault();
-            e.stopPropagation();
-          }
-        },
-        true
-      );
-    }
+  /* Drag-to-scroll a poster rail (touch scrolls natively). */
+  function wireWatchlistRail(scope) {
+    var rail = (scope || document).querySelector(".rj-watchlist__rail");
+    if (!rail || rail.getAttribute("data-rj-wired") === "1") return;
+    rail.setAttribute("data-rj-wired", "1");
+    var down = false,
+      startX = 0,
+      startScroll = 0,
+      moved = false;
+    rail.addEventListener("pointerdown", function (e) {
+      down = true;
+      moved = false;
+      startX = e.clientX;
+      startScroll = rail.scrollLeft;
+      rail.classList.add("is-dragging");
+    });
+    rail.addEventListener("pointermove", function (e) {
+      if (!down) return;
+      var dx = e.clientX - startX;
+      if (Math.abs(dx) > 4) moved = true;
+      rail.scrollLeft = startScroll - dx;
+    });
+    var release = function () {
+      down = false;
+      rail.classList.remove("is-dragging");
+    };
+    rail.addEventListener("pointerup", release);
+    rail.addEventListener("pointerleave", release);
+    // A drag shouldn't fire as a click.
+    rail.addEventListener(
+      "click",
+      function (e) {
+        if (moved) {
+          e.preventDefault();
+          e.stopPropagation();
+        }
+      },
+      true
+    );
+  }
+
+  /* ======================= OFF COURSE ==================================== */
+  /* The watchlist gets its own section directly after Extras: heading, rail,
+     title count, categories and the link to the live watchlist in one block. */
+  function ensureOffCourse() {
+    if (document.getElementById("rj-offcourse")) return;
+    if (!document.getElementById("about")) return; // home page only
+
+    var wl = CONFIG.watchlist || {};
+    var items = wl.items || [];
+    if (!items.length) return;
+
+    var after = document.getElementById("rj-extras");
+    var before = document.getElementById("instagram") || document.getElementById("contact");
+    var host = after ? after.parentNode : before ? before.parentNode : null;
+    if (!host) return;
+
+    var sec = document.createElement("section");
+    sec.id = "rj-offcourse";
+    sec.className = "rj-section";
+    sec.setAttribute("data-rj", "1");
+    sec.setAttribute("aria-labelledby", "rj-offcourse-title");
+    sec.innerHTML =
+      '<div class="rj-container">' +
+        '<div class="rj-watchlist__head rj-reveal">' +
+          "<div>" +
+            '<span class="rj-eyebrow">Off Course</span>' +
+            '<h2 class="rj-h2 font-display" id="rj-offcourse-title">For the love of good stories.</h2>' +
+            '<p class="rj-watchlist__tag">One watchlist, many feelings &mdash; shows, films and anime, ranked by vibe, not by rule.</p>' +
+          "</div>" +
+          '<a class="rj-watchlist__cta" href="' + (wl.url || "https://juwainhq.github.io/watchlist/") +
+            '" target="_blank" rel="noopener noreferrer"><span>Open full watchlist</span>' +
+            '<span class="rj-cta-arrow" aria-hidden="true">\u2197</span></a>' +
+        "</div>" +
+        '<div class="rj-watchlist__strip" aria-hidden="true"></div>' +
+        '<div class="rj-watchlist__rail">' + watchlistCardsHtml(wl, items) + "</div>" +
+        '<div class="rj-watchlist__strip" aria-hidden="true"></div>' +
+        '<div class="rj-watchlist__foot">' +
+          '<span class="rj-watchlist__count">' + (wl.count || items.length) + " titles</span>" +
+          '<span class="rj-dot" aria-hidden="true"></span><span>TV</span>' +
+          '<span class="rj-dot" aria-hidden="true"></span><span>Films</span>' +
+          '<span class="rj-dot" aria-hidden="true"></span><span>Anime</span>' +
+        "</div>" +
+      "</div>";
+
+    if (after) host.insertBefore(sec, after.nextSibling);
+    else host.insertBefore(sec, before);
+    wireWatchlistRail(sec);
   }
 
   function ensureAvailability() {
@@ -1978,7 +2001,7 @@
     // re-sync the header link so a stale cached navLinks never wins.
     [700, 1800, 3500].forEach(function (t) {
       setTimeout(function () {
-        ensureNav(); applyRjConfig(); syncVideosBlock();
+        ensureNav(); applyRjConfig(); syncVideosBlock(); ensureOffCourse();
         fixSubpageAnchors(); syncNavWorkLinks();
         ensurePageH1(); fixHeroHeadings(); fixPageTitle();
         ensureCopyEmail(); ensureSurprise();
@@ -1990,6 +2013,7 @@
     ensureJourney();
     ensureBeyond();
     ensureExtras();
+    ensureOffCourse();
     ensureAvailability();
     ensureReveals();
     ensureProjectPager();

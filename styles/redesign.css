@@ -1705,10 +1705,16 @@ html.light [data-project-page] {
   }
 }
 
+/* Dedicated Off Course section — the watchlist, out of the Extras stack. */
+#rj-offcourse .rj-watchlist__head { margin-bottom: 0.4rem; }
+#rj-offcourse .rj-watchlist__rail { margin-top: 0; }
+#rj-offcourse .rj-watchlist__foot { margin-top: 1.6rem; }
+
 /* ===================== SECTION RHYTHM & TYPE CONSISTENCY =================== */
 /* One display-heading scale for every major section (matches .rj-h2). */
 #about h2,
 #rj-extras h2,
+#rj-offcourse h2,
 #instagram h2,
 #work h2,
 #services h2,
