@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Static preview server for the hand-authored site.
+"""Static preview server for the portfolio export.
 
 Serves the repo root while mapping the production base path (/portfolio/...)
-to the same files, so absolute URLs that GitHub Pages serves under
-/portfolio/ work locally too. Extensionless paths resolve to .html files.
+to the same files, so absolute asset URLs from the Next.js export work both
+in local preview and on GitHub Pages.
 """
 import http.server
 import os
@@ -21,7 +21,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         path = path.split("?", 1)[0].split("#", 1)[0]
         if path == BASE or path.startswith(BASE + "/"):
             path = path[len(BASE):] or "/"
-        # Extensionless routes: /work -> work.html
+        # Next export routes have no extension: /work -> work.html
         candidate = os.path.join(ROOT, path.lstrip("/"))
         if not os.path.splitext(candidate)[1]:
             if os.path.isfile(candidate + ".html"):
