@@ -1,0 +1,9 @@
+# Juwain Haque — portfolio archive
+User-agent: *
+Allow: /
+Disallow: /admin.html
+Disallow: /admin/
+Disallow: /preview.html
+Disallow: /archive.html
+
+Sitemap: https://juwainhq.github.io/portfolio/sitemap.xml
