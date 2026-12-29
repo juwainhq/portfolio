@@ -1705,16 +1705,10 @@ html.light [data-project-page] {
   }
 }
 
-/* Dedicated Off Course section — the watchlist, out of the Extras stack. */
-#rj-offcourse .rj-watchlist__head { margin-bottom: 0.4rem; }
-#rj-offcourse .rj-watchlist__rail { margin-top: 0; }
-#rj-offcourse .rj-watchlist__foot { margin-top: 1.6rem; }
-
 /* ===================== SECTION RHYTHM & TYPE CONSISTENCY =================== */
 /* One display-heading scale for every major section (matches .rj-h2). */
 #about h2,
 #rj-extras h2,
-#rj-offcourse h2,
 #instagram h2,
 #work h2,
 #services h2,
@@ -1769,6 +1763,130 @@ html.light [data-project-page] {
 }
 .rj-xblock .rj-watchlist__cta {
   margin-top: 1.5rem;
+}
+
+/* ======================================================================
+   EXTRAS TABS — one section, four blocks (photos, videos, GitHub, Off
+   Course). The bar switches panels; the arrows and arrow keys step through.
+   ====================================================================== */
+.rj-tabsbar {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+  border-bottom: 1px solid hsl(var(--border));
+  margin-bottom: clamp(1.75rem, 3vw, 2.75rem);
+}
+.rj-tabs {
+  display: flex;
+  gap: clamp(1.1rem, 2.4vw, 2.25rem);
+  overflow-x: auto;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+.rj-tabs::-webkit-scrollbar { display: none; }
+.rj-tab {
+  position: relative;
+  flex: none;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  padding: 0.85rem 0;
+  border: 0;
+  background: none;
+  font-family: var(--font-space), system-ui, sans-serif;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: hsl(var(--muted-foreground));
+  cursor: pointer;
+  transition: color 0.3s ease;
+}
+.rj-tab::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 2px;
+  background: var(--rj-grad);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.45s var(--rj-ease);
+}
+.rj-tab:hover,
+.rj-tab[aria-selected="true"] { color: hsl(var(--foreground)); }
+.rj-tab[aria-selected="true"]::after { transform: scaleX(1); }
+.rj-tab:focus-visible {
+  outline: 2px solid var(--rj-indigo);
+  outline-offset: 3px;
+}
+.rj-tab__count {
+  font-size: 9px;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  opacity: 0.5;
+}
+.rj-tabs__arrows {
+  display: flex;
+  gap: 0.4rem;
+  padding-bottom: 0.5rem;
+}
+.rj-tabnav {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  border: 1px solid hsl(var(--border));
+  background: none;
+  color: hsl(var(--foreground));
+  font-size: 13px;
+  line-height: 1;
+  cursor: pointer;
+  transition: border-color 0.3s ease, background 0.3s ease;
+}
+.rj-tabnav:hover {
+  border-color: hsl(var(--foreground) / 0.45);
+  background: hsl(var(--foreground) / 0.05);
+}
+.rj-tabnav:focus-visible {
+  outline: 2px solid var(--rj-indigo);
+  outline-offset: 3px;
+}
+.rj-panel[hidden] { display: none; }
+.rj-panel { animation: rjPanelIn 0.55s var(--rj-ease) both; }
+@keyframes rjPanelIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+.rj-panel:focus-visible {
+  outline: 2px solid var(--rj-indigo);
+  outline-offset: 6px;
+}
+.rj-panel__sub {
+  margin: 0 0 clamp(1.5rem, 3vw, 2.25rem);
+  max-width: 54ch;
+  font-size: 0.95rem;
+  line-height: 1.7;
+  color: hsl(var(--muted-foreground));
+}
+.rj-panel__top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem 2rem;
+  margin-bottom: clamp(1.5rem, 3vw, 2.25rem);
+}
+.rj-panel__top .rj-panel__sub { margin-bottom: 0; }
+@media (prefers-reduced-motion: reduce) {
+  .rj-panel { animation: none; }
+}
+@media (max-width: 640px) {
+  .rj-tabs__arrows { display: none; }
+  .rj-tab { font-size: 10px; letter-spacing: 0.2em; }
 }
 
 /* Work joins the 112 / 160 / 192px vertical rhythm of its sibling sections

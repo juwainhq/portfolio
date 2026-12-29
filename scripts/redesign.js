@@ -1182,12 +1182,13 @@
       .join("");
   }
 
-  /* ======================= EXTRAS (merged section) ======================= */
-  /* One section grouping the side-content blocks: the photo gallery, the
-     vertical videos and the GitHub repositories. The Off Course watchlist used
-     to live here too; it now has its own section (see ensureOffCourse). */
+  /* ======================= EXTRAS (one section, four tabs) =============== */
+  /* Photos, videos, repositories and the Off Course watchlist share a single
+     section. One block is on screen at a time; the tab bar, the arrow buttons
+     and Left/Right/Home/End move between them. Each block keeps a deep link:
+     #rj-x-photos, #rj-x-videos, #rj-x-github, #rj-x-shows. */
 
-  function videosBlockHtml() {
+  function videosPanelHtml() {
     var vids = CONFIG.videos || [];
     if (!vids.length) return "";
     var cards = vids
@@ -1215,15 +1216,10 @@
       })
       .join("");
     return (
-      '<div class="rj-xblock" id="rj-x-videos">' +
-      '<div class="rj-xblock__head rj-reveal">' +
-      '<span class="rj-eyebrow">Videos</span>' +
-      '<h3 class="rj-xblock__title font-display">Quick takes.</h3>' +
-      '<p class="rj-xblock__sub">Vertical clips \u2014 reels, shorts and one-take moments, best watched full-screen.</p>' +
-      "</div>" +
+      '<p class="rj-panel__sub">Vertical clips \u2014 reels, shorts and one-take moments, best watched full-screen.</p>' +
       '<div class="rj-vids">' +
       cards +
-      "</div></div>"
+      "</div>"
     );
   }
 
@@ -1255,83 +1251,257 @@
     }
   }
 
-  // Config can land after init (React caches Supabase late) — drop the
-  // Videos block into an already-built Extras section when it shows up.
-  function syncVideosBlock() {
-    if (!CONFIG.videos || !CONFIG.videos.length) return;
-    var sec = document.getElementById("rj-extras");
-    if (!sec || sec.querySelector("#rj-x-videos")) return;
-    var html = videosBlockHtml();
-    if (!html) return;
-    var wrap = document.createElement("div");
-    wrap.innerHTML = html;
-    var block = wrap.firstChild;
-    var container = sec.querySelector(".rj-container");
-    if (!container) return;
-    var photos = sec.querySelector("#rj-x-photos");
-    var github = sec.querySelector("#rj-x-github");
-    if (photos && photos.parentNode === container) container.insertBefore(block, photos.nextSibling);
-    else if (github && github.parentNode === container) container.insertBefore(block, github);
-    else container.appendChild(block);
-    // Reveals were already armed for the original nodes — show these now.
-    var rev = block.querySelectorAll(".rj-reveal");
-    for (var i = 0; i < rev.length; i++) {
-      rev[i].style.animation = "none";
-      rev[i].style.opacity = "1";
+  /* Every block that has content becomes a tab. Order is fixed: photos,
+     videos, repositories, watchlist. */
+  function extrasPanels() {
+    var list = [];
+    var gallery = galleryHtml();
+    if (gallery) {
+      list.push({
+        key: "photos",
+        id: "rj-x-photos",
+        label: "Photos",
+        count: (CONFIG.gallery || []).length,
+        html:
+          '<p class="rj-panel__sub">Photography and personal pieces \u2014 a growing archive of frames from behind the scenes and everyday life.</p>' +
+          '<div class="rj-gallery">' + gallery + "</div>"
+      });
     }
-    wireVideoCards(block);
-  }
 
-  function ensureExtras() {
-    if (document.getElementById("rj-extras")) return;
-    if (!document.getElementById("about")) return; // home page only
-    var anchor = document.getElementById("instagram") || document.getElementById("contact");
-    if (!anchor || !anchor.parentNode) return;
+    var videos = videosPanelHtml();
+    if (videos) {
+      list.push({ key: "videos", id: "rj-x-videos", label: "Videos", count: (CONFIG.videos || []).length, html: videos });
+    }
 
     var rp = CONFIG.repos || {};
     var repoItems = rp.items || [];
-    var gallery = galleryHtml();
-
-    var blocks = "";
-    if (gallery) {
-      blocks +=
-        '<div class="rj-xblock" id="rj-x-photos">' +
-        '<div class="rj-xblock__head rj-reveal">' +
-        '<span class="rj-eyebrow">Photos</span>' +
-        '<h3 class="rj-xblock__title font-display">Frames &amp; Moments</h3>' +
-        '<p class="rj-xblock__sub">Photography and personal pieces \u2014 a growing archive of frames from behind the scenes and everyday life.</p>' +
-        "</div>" +
-        '<div class="rj-gallery">' + gallery + "</div>" +
-        "</div>";
-    }
-    blocks += videosBlockHtml();
     if (repoItems.length) {
-      blocks +=
-        '<div class="rj-xblock" id="rj-x-github">' +
-        '<div class="rj-xblock__head rj-reveal">' +
-        '<span class="rj-eyebrow">GitHub</span>' +
-        '<h3 class="rj-xblock__title font-display">' + (rp.heading || "Code, committed.") + "</h3>" +
-        '<p class="rj-xblock__sub">' + (rp.sub || "") + "</p>" +
-        "</div>" +
-        '<div class="rj-repos__list">' + reposRowsHtml(repoItems) + "</div>" +
-        "</div>";
+      list.push({
+        key: "github",
+        id: "rj-x-github",
+        label: "GitHub",
+        count: repoItems.length,
+        html:
+          '<p class="rj-panel__sub">' + (rp.sub || "") + "</p>" +
+          '<div class="rj-repos__list">' + reposRowsHtml(repoItems) + "</div>"
+      });
     }
+
+    var wl = CONFIG.watchlist || {};
+    var wlItems = wl.items || [];
+    if (wlItems.length) {
+      list.push({
+        key: "shows",
+        id: "rj-x-shows",
+        label: "Off Course",
+        count: wl.count || wlItems.length,
+        html:
+          '<div class="rj-panel__top">' +
+            '<p class="rj-panel__sub">One watchlist, many feelings \u2014 shows, films and anime, ranked by vibe, not by rule.</p>' +
+            '<a class="rj-watchlist__cta" href="' + (wl.url || "https://juwainhq.github.io/watchlist/") +
+              '" target="_blank" rel="noopener noreferrer"><span>Open full watchlist</span>' +
+              '<span class="rj-cta-arrow" aria-hidden="true">\u2197</span></a>' +
+          "</div>" +
+          '<div class="rj-watchlist__strip" aria-hidden="true"></div>' +
+          '<div class="rj-watchlist__rail">' + watchlistCardsHtml(wl, wlItems) + "</div>" +
+          '<div class="rj-watchlist__strip" aria-hidden="true"></div>' +
+          '<div class="rj-watchlist__foot">' +
+            '<span class="rj-watchlist__count">' + (wl.count || wlItems.length) + " titles</span>" +
+            '<span class="rj-dot" aria-hidden="true"></span><span>TV</span>' +
+            '<span class="rj-dot" aria-hidden="true"></span><span>Films</span>' +
+            '<span class="rj-dot" aria-hidden="true"></span><span>Anime</span>' +
+          "</div>"
+      });
+    }
+
+    return list;
+  }
+
+  function buildExtras() {
+    var panels = extrasPanels();
+    if (!panels.length) return null;
+
     var sec = document.createElement("section");
     sec.id = "rj-extras";
     sec.className = "rj-section";
     sec.setAttribute("data-rj", "1");
+    sec.setAttribute("aria-labelledby", "rj-extras-title");
+
+    var tabs = panels
+      .map(function (p, i) {
+        return (
+          '<button type="button" class="rj-tab" role="tab" id="rj-tab-' + p.key +
+          '" aria-controls="' + p.id + '" aria-selected="' + (i === 0 ? "true" : "false") +
+          '" tabindex="' + (i === 0 ? "0" : "-1") + '">' + p.label +
+          '<span class="rj-tab__count">' + p.count + "</span></button>"
+        );
+      })
+      .join("");
+
+    var bodies = panels
+      .map(function (p, i) {
+        return (
+          '<div class="rj-panel" id="' + p.id + '" role="tabpanel" aria-labelledby="rj-tab-' + p.key +
+          '"' + (i === 0 ? "" : " hidden") + ' tabindex="0">' + p.html + "</div>"
+        );
+      })
+      .join("");
+
     sec.innerHTML =
       '<div class="rj-container">' +
-      '<div class="rj-head rj-reveal">' +
-      '<span class="rj-eyebrow">Extras</span>' +
-      '<div class="rj-head__row">' +
-      '<h2 class="rj-h2 font-display">The fun stuff.</h2>' +
-      '<p class="rj-head__sub">Photography and code \u2014 everything that lives outside the work.</p>' +
-      "</div></div>" +
-      blocks +
+        '<div class="rj-head rj-reveal">' +
+          '<span class="rj-eyebrow">Extras</span>' +
+          '<div class="rj-head__row">' +
+            '<h2 class="rj-h2 font-display" id="rj-extras-title">The fun stuff.</h2>' +
+            '<p class="rj-head__sub">Photography, videos, code and the watchlist \u2014 everything that lives outside the work.</p>' +
+          "</div>" +
+        "</div>" +
+        '<div class="rj-tabsbar rj-reveal">' +
+          '<div class="rj-tabs" role="tablist" aria-label="Extras blocks">' + tabs + "</div>" +
+          '<div class="rj-tabs__arrows">' +
+            '<button type="button" class="rj-tabnav" data-rj-tabstep="-1" aria-label="Previous extras block">\u2190</button>' +
+            '<button type="button" class="rj-tabnav" data-rj-tabstep="1" aria-label="Next extras block">\u2192</button>' +
+          "</div>" +
+        "</div>" +
+        '<div class="rj-panels">' + bodies + "</div>" +
       "</div>";
-    anchor.parentNode.insertBefore(sec, anchor);
+
+    sec.__rjPanels = panels;
+    return sec;
+  }
+
+  function ensureExtras(preferredKey) {
+    if (!document.getElementById("about")) return; // home page only
+    var anchor = document.getElementById("instagram") || document.getElementById("contact");
+    if (!anchor || !anchor.parentNode) return;
+
+    var existing = document.getElementById("rj-extras");
+    var activeKey =
+      preferredKey ||
+      (existing && existing.getAttribute("data-rj-active")) ||
+      "";
+
+    var next = buildExtras();
+    if (!next) return;
+
+    // Nothing new arrived — keep the section that is already on the page.
+    if (existing && existing.__rjPanels && existing.__rjPanels.length === next.__rjPanels.length) {
+      return;
+    }
+    if (existing) existing.parentNode.removeChild(existing);
+    anchor.parentNode.insertBefore(next, anchor);
+    wireExtras(next, activeKey);
+  }
+
+  function wireExtras(sec, activeKey) {
     wireVideoCards(sec);
+    wireWatchlistRail(sec);
+    wireExtrasTabs(sec, activeKey);
+    observeReveals();
+  }
+
+  function wireExtrasTabs(sec, activeKey) {
+    var bar = sec.querySelector(".rj-tabs");
+    if (!bar) return;
+    var tabs = Array.prototype.slice.call(bar.querySelectorAll('[role="tab"]'));
+    if (!tabs.length) return;
+    var panels = tabs.map(function (t) {
+      return document.getElementById(t.getAttribute("aria-controls"));
+    });
+    var current = 0;
+
+    var show = function (index, opts) {
+      opts = opts || {};
+      if (!tabs.length) return;
+      index = ((index % tabs.length) + tabs.length) % tabs.length;
+      current = index;
+      for (var i = 0; i < tabs.length; i++) {
+        var on = i === index;
+        tabs[i].setAttribute("aria-selected", on ? "true" : "false");
+        tabs[i].setAttribute("tabindex", on ? "0" : "-1");
+        if (!panels[i]) continue;
+        if (on) panels[i].removeAttribute("hidden");
+        else panels[i].setAttribute("hidden", "");
+      }
+      sec.setAttribute("data-rj-active", tabs[index].id.replace("rj-tab-", ""));
+      if (opts.focus) tabs[index].focus();
+      if (opts.hash) {
+        try {
+          history.replaceState(null, "", "#" + panels[index].id);
+        } catch (e) {
+          /* file:// or blocked history — the tab still works */
+        }
+      }
+      // Blocks inside a hidden panel never intersected, so reveal them now.
+      var panel = panels[index];
+      if (!panel) return;
+      setTimeout(function () {
+        var rev = panel.querySelectorAll(".rj-reveal");
+        for (var r = 0; r < rev.length; r++) {
+          var el = rev[r];
+          if (el.classList.contains("is-visible")) continue;
+          var box = el.getBoundingClientRect();
+          if (box.bottom > 0 && box.top < window.innerHeight) el.classList.add("is-visible");
+        }
+      }, 420);
+    };
+
+    var indexOfKey = function (key) {
+      if (!key) return -1;
+      for (var i = 0; i < tabs.length; i++) {
+        if (tabs[i].id === "rj-tab-" + key || (panels[i] && panels[i].id === key)) return i;
+      }
+      return -1;
+    };
+
+    var hashKey = (location.hash || "").replace(/^#/, "");
+    var start = indexOfKey(hashKey);
+    if (start < 0) start = indexOfKey(activeKey);
+    if (start < 0) start = 0;
+
+    tabs.forEach(function (tab, i) {
+      tab.addEventListener("click", function () {
+        show(i, { hash: true });
+      });
+      tab.addEventListener("keydown", function (e) {
+        var key = e.key;
+        if (key === "ArrowRight" || key === "ArrowLeft") {
+          e.preventDefault();
+          show(current + (key === "ArrowRight" ? 1 : -1), { focus: true, hash: true });
+        } else if (key === "Home" || key === "End") {
+          e.preventDefault();
+          show(key === "Home" ? 0 : tabs.length - 1, { focus: true, hash: true });
+        }
+      });
+    });
+
+    var arrows = sec.querySelectorAll("[data-rj-tabstep]");
+    for (var a = 0; a < arrows.length; a++) {
+      (function (btn) {
+        btn.addEventListener("click", function () {
+          var step = parseInt(btn.getAttribute("data-rj-tabstep"), 10) || 1;
+          show(current + step, { hash: true });
+        });
+      })(arrows[a]);
+    }
+
+    window.addEventListener("hashchange", function () {
+      var key = (location.hash || "").replace(/^#/, "");
+      var i = indexOfKey(key);
+      if (i >= 0) show(i, {});
+    });
+
+    show(start, {});
+
+    // A deep link to a hidden panel could not be scrolled to by the browser.
+    if (start > 0) {
+      setTimeout(function () {
+        var box = sec.getBoundingClientRect();
+        if (box.top > window.innerHeight || box.bottom < 0) {
+          sec.scrollIntoView({ block: "start" });
+        }
+      }, 60);
+    }
   }
 
   /* Drag-to-scroll a poster rail (touch scrolls natively). */
@@ -1375,53 +1545,13 @@
     );
   }
 
-  /* ======================= OFF COURSE ==================================== */
-  /* The watchlist gets its own section directly after Extras: heading, rail,
-     title count, categories and the link to the live watchlist in one block. */
-  function ensureOffCourse() {
-    if (document.getElementById("rj-offcourse")) return;
-    if (!document.getElementById("about")) return; // home page only
-
-    var wl = CONFIG.watchlist || {};
-    var items = wl.items || [];
-    if (!items.length) return;
-
-    var after = document.getElementById("rj-extras");
-    var before = document.getElementById("instagram") || document.getElementById("contact");
-    var host = after ? after.parentNode : before ? before.parentNode : null;
-    if (!host) return;
-
-    var sec = document.createElement("section");
-    sec.id = "rj-offcourse";
-    sec.className = "rj-section";
-    sec.setAttribute("data-rj", "1");
-    sec.setAttribute("aria-labelledby", "rj-offcourse-title");
-    sec.innerHTML =
-      '<div class="rj-container">' +
-        '<div class="rj-watchlist__head rj-reveal">' +
-          "<div>" +
-            '<span class="rj-eyebrow">Off Course</span>' +
-            '<h2 class="rj-h2 font-display" id="rj-offcourse-title">For the love of good stories.</h2>' +
-            '<p class="rj-watchlist__tag">One watchlist, many feelings &mdash; shows, films and anime, ranked by vibe, not by rule.</p>' +
-          "</div>" +
-          '<a class="rj-watchlist__cta" href="' + (wl.url || "https://juwainhq.github.io/watchlist/") +
-            '" target="_blank" rel="noopener noreferrer"><span>Open full watchlist</span>' +
-            '<span class="rj-cta-arrow" aria-hidden="true">\u2197</span></a>' +
-        "</div>" +
-        '<div class="rj-watchlist__strip" aria-hidden="true"></div>' +
-        '<div class="rj-watchlist__rail">' + watchlistCardsHtml(wl, items) + "</div>" +
-        '<div class="rj-watchlist__strip" aria-hidden="true"></div>' +
-        '<div class="rj-watchlist__foot">' +
-          '<span class="rj-watchlist__count">' + (wl.count || items.length) + " titles</span>" +
-          '<span class="rj-dot" aria-hidden="true"></span><span>TV</span>' +
-          '<span class="rj-dot" aria-hidden="true"></span><span>Films</span>' +
-          '<span class="rj-dot" aria-hidden="true"></span><span>Anime</span>' +
-        "</div>" +
-      "</div>";
-
-    if (after) host.insertBefore(sec, after.nextSibling);
-    else host.insertBefore(sec, before);
-    wireWatchlistRail(sec);
+  // Config can land after init (React caches Supabase late) — rebuild the
+  // section so a late Videos / watchlist block gets its tab.
+  function syncVideosBlock() {
+    if (!CONFIG.videos || !CONFIG.videos.length) return;
+    var sec = document.getElementById("rj-extras");
+    if (sec && sec.querySelector("#rj-x-videos")) return;
+    ensureExtras();
   }
 
   function ensureAvailability() {
@@ -2001,7 +2131,7 @@
     // re-sync the header link so a stale cached navLinks never wins.
     [700, 1800, 3500].forEach(function (t) {
       setTimeout(function () {
-        ensureNav(); applyRjConfig(); syncVideosBlock(); ensureOffCourse();
+        ensureNav(); applyRjConfig(); syncVideosBlock();
         fixSubpageAnchors(); syncNavWorkLinks();
         ensurePageH1(); fixHeroHeadings(); fixPageTitle();
         ensureCopyEmail(); ensureSurprise();
@@ -2013,7 +2143,6 @@
     ensureJourney();
     ensureBeyond();
     ensureExtras();
-    ensureOffCourse();
     ensureAvailability();
     ensureReveals();
     ensureProjectPager();
