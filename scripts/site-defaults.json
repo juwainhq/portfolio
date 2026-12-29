@@ -1,0 +1,689 @@
+{
+  "name": "Juwain Haque",
+  "role": "Graphic Designer / Business Consultant",
+  "tagline": "Graphic Designer / Business Consultant",
+  "established": "Est. 2022",
+  "location": "Based in Dhaka · Working Worldwide",
+  "favicon": "https://pqzjbvtkubgvaytofjop.supabase.co/storage/v1/object/public/project-images/site/favicon-1788448055612-jwne96.jpg",
+  "heroStatusText": "Available for Projects",
+  "heroTopRight": [
+    "Independent Practice",
+    "Est. 2025"
+  ],
+  "heroBottomLeft": [
+    "Selected Work 2025 — 2027",
+    "Based in Dhaka · Working Worldwide"
+  ],
+  "heroButtonText": "View Work",
+  "heroButtonTarget": {
+    "label": "Work",
+    "kind": "section",
+    "href": "#work"
+  },
+  "aboutHeading": "I make brands impossible to ignore.",
+  "aboutBody": "Brand identities, visual systems and the strategy behind them — built for founders and teams who want to look as sharp as they operate.",
+  "aboutStatusText": "Available for select projects",
+  "servicesHeading": "Services",
+  "services": [
+    {
+      "number": "01",
+      "title": "Graphic Design",
+      "description": "Brand identity, visual systems, marketing materials and creative direction."
+    },
+    {
+      "number": "02",
+      "title": "Brand Strategy",
+      "description": "Positioning, messaging, visual direction and brand development."
+    },
+    {
+      "number": "03",
+      "title": "Business Consulting",
+      "description": "Business strategy, customer experience, growth ideas and practical solutions."
+    },
+    {
+      "number": "04",
+      "title": "Creative Direction",
+      "description": "Building cohesive visual concepts and creative campaigns."
+    }
+  ],
+  "workHeading": "Selected Work",
+  "workFooterNote": "Projects / 2022 — 2025",
+  "projects": [
+    {
+      "fit": "contain",
+      "slug": "project-01",
+      "year": "2025",
+      "image": "https://pqzjbvtkubgvaytofjop.supabase.co/storage/v1/object/public/project-images/projects/1788444945752-pixeleted-finalt-dizifi.jpg",
+      "fallbackImage": "images/work-1.jpg",
+      "title": "Pixelated Kisses",
+      "client": "Me",
+      "layout": "featured",
+      "number": "01",
+      "gallery": [
+        "/work-4.jpg"
+      ],
+      "category": "Visual Identity",
+      "featured": true,
+      "services": [
+        "Photography Direction",
+        "Visual Design"
+      ],
+      "highlight": true,
+      "galleryFit": "contain",
+      "description": "The Blur Between Heart and Havoc."
+    },
+    {
+      "fit": "contain",
+      "slug": "project-02",
+      "year": "2024",
+      "image": "https://pqzjbvtkubgvaytofjop.supabase.co/storage/v1/object/public/project-images/projects/1788444949595-juwain_bg_1731059053_3496699239710156990_61989713321-ggfu55.jpg",
+      "fallbackImage": "images/work-8.jpg",
+      "title": "Nocturne & Presence",
+      "client": "Myself",
+      "layout": "portrait",
+      "number": "02",
+      "category": "Creative Direction",
+      "featured": true,
+      "services": [
+        "Creative Direction",
+        "Visual Design"
+      ],
+      "highlight": true,
+      "description": "Atmosphere and mood captured through dynamic lighting and composition."
+    },
+    {
+      "fit": "contain",
+      "slug": "project-03",
+      "year": "2025",
+      "image": "https://pqzjbvtkubgvaytofjop.supabase.co/storage/v1/object/public/project-images/projects/1788444954045-img_2036-5i7f27.jpg",
+      "fallbackImage": "images/work-10.webp",
+      "title": "Chest Pain ",
+      "client": "And",
+      "layout": "portrait",
+      "number": "03",
+      "category": "Visual Identity",
+      "services": [
+        "Brand Identity",
+        "Visual Design"
+      ],
+      "description": "An architectural manifestation of the song."
+    },
+    {
+      "fit": "contain",
+      "slug": "project-04",
+      "year": "2024",
+      "image": "https://pqzjbvtkubgvaytofjop.supabase.co/storage/v1/object/public/project-images/projects/1788444957741-juwain_bg_1737530318_3550984139833118298_61989713321-gofzq2.jpg",
+      "fallbackImage": "images/work-4.jpg",
+      "title": "neo-Grunge Experiment",
+      "client": "I",
+      "layout": "wide",
+      "number": "04",
+      "category": "Creative Direction",
+      "featured": true,
+      "services": [
+        "Editorial Design",
+        "Visual Identity"
+      ],
+      "description": "High-energy poster layouts blending Y2K aesthetics with raw digital collage."
+    },
+    {
+      "fit": "contain",
+      "slug": "project-05",
+      "year": "2026",
+      "image": "https://pqzjbvtkubgvaytofjop.supabase.co/storage/v1/object/public/project-images/projects/1788444961498-blue-blye-lzexji.jpg",
+      "fallbackImage": "images/work-8.webp",
+      "title": "Visual Noise",
+      "client": "Juwain",
+      "layout": "portrait",
+      "number": "05",
+      "category": "Creative Direction",
+      "services": [
+        "Visual Design"
+      ],
+      "description": "Pushing digital artifacts, halftone patterns, and light manipulation."
+    },
+    {
+      "fit": "contain",
+      "slug": "project-06",
+      "year": "2023",
+      "image": "https://pqzjbvtkubgvaytofjop.supabase.co/storage/v1/object/public/project-images/projects/1788444965838-510594858_730240006174339_2068163545511316397_n-pkppup.jpg",
+      "fallbackImage": "images/work-11.webp",
+      "title": "Frame that stores love and memories",
+      "client": "Juwain haque",
+      "layout": "square",
+      "number": "06",
+      "category": "Visual Identity",
+      "services": [
+        "Visual Design"
+      ],
+      "description": "Had to add at least one actual project I guess."
+    },
+    {
+      "fit": "contain",
+      "slug": "project-07",
+      "year": "2021",
+      "image": "https://pqzjbvtkubgvaytofjop.supabase.co/storage/v1/object/public/project-images/projects/1788448189948-juwain_bg_1729166239_3480821162798172907_61989713321-4vntt3.webp",
+      "fallbackImage": "images/work-12.webp",
+      "title": "Poster Vault",
+      "client": "Juwain BG",
+      "layout": "gallery",
+      "number": "07",
+      "gallery": [
+        "/work-3.jpg"
+      ],
+      "category": "Visual Identity",
+      "services": [
+        "Visual Design",
+        "Art Direction"
+      ],
+      "galleryFit": "contain",
+      "description": "A personal repository of unconstrained graphic explorations and artwork."
+    }
+  ],
+  "highlightsHeading": "Selected Highlights",
+  "howIWorkHeading": "How I Work",
+  "howIWorkSteps": [
+    {
+      "number": "01",
+      "title": "Understand",
+      "description": "Understand the business, audience and problem."
+    },
+    {
+      "number": "02",
+      "title": "Define",
+      "description": "Turn the problem into a clear strategy and visual direction."
+    },
+    {
+      "number": "03",
+      "title": "Create",
+      "description": "Build a visual solution that looks strong and works for the business."
+    }
+  ],
+  "contactHeading": "Get in Touch",
+  "contactTitleLine1": "Let's Work",
+  "contactTitleLine2": "Together.",
+  "contactSubmitText": "Send Message",
+  "contactSuccessMessage": "Message sent. I'll be in touch soon.",
+  "contactFormRecipient": "juwain.me@gmail.com",
+  "footerTagline": "Graphic Designer · Business Consultant",
+  "footerCopyright": "© 2025 All Rights Reserved",
+  "footerBusinessName": "Juwain Haque",
+  "footerBusinessLink": "https://juwainhaque.com",
+  "navLinks": [
+    {
+      "href": "#about",
+      "kind": "section",
+      "label": "About",
+      "showInNav": true
+    },
+    {
+      "href": "#work",
+      "kind": "section",
+      "label": "Work",
+      "showInNav": true
+    },
+    {
+      "href": "#services",
+      "kind": "section",
+      "label": "Services",
+      "showInNav": true
+    },
+    {
+      "href": "#rj-extras",
+      "kind": "section",
+      "label": "Extras",
+      "showInNav": true
+    },
+    {
+      "href": "#contact",
+      "kind": "section",
+      "label": "Contact",
+      "showInNav": true
+    },
+    {
+      "href": "/work",
+      "kind": "page",
+      "label": "Work",
+      "showInNav": true
+    }
+  ],
+  "socials": [
+    {
+      "href": "https://instagram.com/ju.wa1nn",
+      "label": "@ju.wa1nn",
+      "platform": "instagram"
+    },
+    {
+      "href": "https://vindeshimart.shop",
+      "label": "Vindeshi",
+      "platform": "My Business"
+    },
+    {
+      "href": "mailto:juwain.me@gmail.com",
+      "label": "juwain.me@gmail.com",
+      "platform": "email"
+    }
+  ],
+  "sections": [
+    {
+      "id": "hero",
+      "label": "Hero",
+      "visible": true
+    },
+    {
+      "id": "about",
+      "label": "About",
+      "visible": true
+    },
+    {
+      "id": "rj-stats",
+      "label": "Stats",
+      "visible": true
+    },
+    {
+      "id": "rj-journey",
+      "label": "Journey",
+      "visible": true
+    },
+    {
+      "id": "work",
+      "label": "Selected Work",
+      "visible": true
+    },
+    {
+      "id": "highlights",
+      "label": "Highlights",
+      "visible": false
+    },
+    {
+      "id": "services",
+      "label": "Services",
+      "visible": true
+    },
+    {
+      "id": "how-i-work",
+      "label": "How I Work",
+      "visible": true
+    },
+    {
+      "id": "rj-extras",
+      "label": "Extras",
+      "visible": true
+    },
+    {
+      "id": "instagram",
+      "label": "Instagram",
+      "visible": true
+    },
+    {
+      "id": "rj-beyond",
+      "label": "Beyond",
+      "visible": true
+    },
+    {
+      "id": "rj-availability",
+      "label": "Availability",
+      "visible": true
+    },
+    {
+      "id": "contact",
+      "label": "Contact",
+      "visible": true
+    }
+  ],
+  "rj": {
+    "instagram": {
+      "handle": "@ju.wa1nn",
+      "url": "https://www.instagram.com/ju.wa1nn/",
+      "posts": [
+        {
+          "src": "images/gallery/ig-1.webp",
+          "alt": "Always The Best — poster artwork",
+          "href": ""
+        },
+        {
+          "src": "images/gallery/ig-2.webp",
+          "alt": "3607 — night runners poster",
+          "href": ""
+        },
+        {
+          "src": "images/gallery/ig-3.webp",
+          "alt": "This Is It — teal Nissan artwork",
+          "href": ""
+        },
+        {
+          "src": "images/gallery/ig-4.webp",
+          "alt": "Chest Pain — cover artwork",
+          "href": ""
+        },
+        {
+          "src": "images/gallery/ig-5.webp",
+          "alt": "Pixelated Kisses — a million miles away",
+          "href": ""
+        },
+        {
+          "src": "images/gallery/ig-6.webp",
+          "alt": "Black Nissan GT-R garage poster",
+          "href": ""
+        }
+      ]
+    },
+    "videos": [],
+    "gallery": [
+      {
+        "src": "images/gallery/g-1.webp",
+        "alt": "Always The Best poster featuring silver sports cars",
+        "caption": "Always The Best — Poster Series",
+        "w": 900,
+        "h": 1125
+      },
+      {
+        "src": "images/gallery/g-2.webp",
+        "alt": "3607 night runners poster with white sports car",
+        "caption": "3607 — Night Runners",
+        "w": 900,
+        "h": 1125
+      },
+      {
+        "src": "images/gallery/g-3.webp",
+        "alt": "Teal Nissan artwork titled This Is It",
+        "caption": "This Is It — Nissan",
+        "w": 900,
+        "h": 900
+      },
+      {
+        "src": "images/gallery/g-4.webp",
+        "alt": "Chest Pain album cover artwork",
+        "caption": "Chest Pain — Cover Art",
+        "w": 900,
+        "h": 1260
+      },
+      {
+        "src": "images/gallery/g-5.webp",
+        "alt": "Pixelated Kisses poster in red and black",
+        "caption": "Pixelated Kisses",
+        "w": 900,
+        "h": 1066
+      },
+      {
+        "src": "images/gallery/g-6.webp",
+        "alt": "Black Nissan GT-R garage poster",
+        "caption": "Nissan GT-R — Poster Art",
+        "w": 900,
+        "h": 1125
+      }
+    ],
+    "about": {
+      "portrait": "images/gallery/portrait.webp",
+      "portraitAlt": "Portrait of Juwain Haque",
+      "caption": "Juwain Haque — Dhaka, Bangladesh",
+      "paragraphs": [],
+      "facts": [
+        [
+          "Based in",
+          "Dhaka, Bangladesh"
+        ],
+        [
+          "Practice",
+          "Independent since 2022"
+        ],
+        [
+          "Working with",
+          "Founders & teams worldwide"
+        ],
+        [
+          "Focus",
+          "Identity, print & digital design"
+        ],
+        [
+          "Also",
+          "Brand strategy & consulting"
+        ],
+        [
+          "Status",
+          "Open for select projects",
+          true
+        ]
+      ]
+    },
+    "journey": [
+      {
+        "text": "A personal archive of unconstrained poster explorations — the visual voice starts here.",
+        "year": "2024",
+        "title": "Poster Vault begins"
+      },
+      {
+        "text": "The studio goes solo out of Dhaka. First brands, first clients — worldwide from day one.",
+        "year": "2024",
+        "title": "Independent practice"
+      },
+      {
+        "text": "Identity work graduates from screen to street: print, packaging, places.",
+        "year": "2025",
+        "title": "Into the real world"
+      },
+      {
+        "text": "Mood, lighting, high-energy poster systems — campaigns with a pulse.",
+        "year": "2025",
+        "title": "Creative direction"
+      },
+      {
+        "text": "Pixelated Kisses, Chest Pain, Visual Noise — identity, editorial and photography, side by side.",
+        "year": "2026",
+        "title": "Selected work"
+      }
+    ],
+    "beyond": [
+      {
+        "title": "Film Lab",
+        "text": "Night streets, grain, long exposures — the film photography practice behind the studio's eye.",
+        "link": "https://juwainhq.github.io/film-lab/",
+        "linkLabel": "Visit Film Lab"
+      },
+      {
+        "title": "Photography Direction",
+        "text": "Covers, campaigns and personal series — light chased on Dhaka's streets after dark."
+      },
+      {
+        "title": "Business First",
+        "text": "Every frame gets pressure-tested against the business it has to serve. Taste, plus math."
+      }
+    ],
+    "availability": {
+      "line": "Available for select projects",
+      "cta": "Start a Project"
+    },
+    "watchlist": {
+      "url": "https://juwainhq.github.io/watchlist/",
+      "count": "43",
+      "items": [
+        {
+          "t": "Psych",
+          "y": "2006",
+          "g": "Comedy · Crime",
+          "k": "TV",
+          "img": "https://image.tmdb.org/t/p/w500/dD7Wy1RKutzATogW4OV4ttcnxbU.jpg"
+        },
+        {
+          "t": "Chuck",
+          "y": "2007",
+          "g": "Action · Comedy",
+          "k": "TV",
+          "img": "https://image.tmdb.org/t/p/w500/t6rElWJ9EJAt5D5SMOw4ixHM38L.jpg"
+        },
+        {
+          "t": "Modern Family",
+          "y": "2009",
+          "g": "Comedy · Family",
+          "k": "TV",
+          "img": "https://image.tmdb.org/t/p/w500/klL4yhwiU8aF4AuF5dCfJA9sRnS.jpg"
+        },
+        {
+          "t": "The Mentalist",
+          "y": "2008",
+          "g": "Crime · Drama",
+          "k": "TV",
+          "img": "https://image.tmdb.org/t/p/w500/k0kMdO52LpC5JWgd0uWEH7gqcCe.jpg",
+          "note": "A most beloved show"
+        },
+        {
+          "t": "The Dark Knight",
+          "y": "2008",
+          "g": "Action · Thriller",
+          "k": "Film",
+          "img": "https://image.tmdb.org/t/p/w500/qJ2tW6WMUDux911r6m7haRef0WH.jpg"
+        },
+        {
+          "t": "Spider-Man: Into the Spider-Verse",
+          "y": "2018",
+          "g": "Animation · Action",
+          "k": "Film",
+          "img": "https://image.tmdb.org/t/p/w500/iiZZdoQBEYBv6id8su7ImL0oCbD.jpg"
+        },
+        {
+          "t": "Project Hail Mary",
+          "y": "2026",
+          "g": "Sci-Fi · Adventure",
+          "k": "Film",
+          "img": "https://image.tmdb.org/t/p/w500/iOb2fjXLbpJgyQXe46n1WtGCnaa.jpg"
+        },
+        {
+          "t": "Loki",
+          "y": "2021",
+          "g": "Drama · Sci-Fi",
+          "k": "TV",
+          "img": "https://image.tmdb.org/t/p/w500/kEl2t3OhXc3Zb9FBh1AuYzRTgZp.jpg"
+        },
+        {
+          "t": "Moon Knight",
+          "y": "2022",
+          "g": "Mystery · Action",
+          "k": "TV",
+          "img": "https://image.tmdb.org/t/p/w500/9K3lbMf8TKvL9xGEbzi7TggWCNQ.jpg"
+        },
+        {
+          "t": "Sono Bisque Doll wa Koi wo Suru",
+          "y": "2022",
+          "g": "Comedy · Romance",
+          "k": "Anime",
+          "img": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx132405-qP7FQYGmNI3d.jpg"
+        },
+        {
+          "t": "Yofukashi no Uta",
+          "y": "2022",
+          "g": "Comedy · Supernatural",
+          "k": "Anime",
+          "img": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx141391-M3ZgUKTPENUk.jpg"
+        },
+        {
+          "t": "Tsuki ga Kirei",
+          "y": "2017",
+          "g": "Drama · Romance",
+          "k": "Anime",
+          "img": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx98202-H6RtsIMZPALF.png"
+        }
+      ]
+    },
+    "marquee": {
+      "items": [
+        "Juwain Haque",
+        "Graphic Design",
+        "Brand Strategy",
+        "Business Consulting",
+        "Creative Direction",
+        "Dhaka · Working Worldwide"
+      ]
+    },
+    "stats": {
+      "items": [
+        {
+          "value": "auto",
+          "auto": "projects",
+          "label": "Selected Projects"
+        },
+        {
+          "value": "auto",
+          "auto": "services",
+          "label": "Creative Services"
+        },
+        {
+          "value": "auto",
+          "auto": "photos",
+          "label": "Photographs"
+        },
+        {
+          "value": "auto",
+          "auto": "years",
+          "label": "Years Independent"
+        }
+      ]
+    },
+    "repos": {
+      "heading": "Code, committed.",
+      "sub": "Apps, tools and experiments — the repositories behind the live work.",
+      "items": [
+        {
+          "name": "watchlist",
+          "url": "https://github.com/juwainhq/watchlist",
+          "home": "https://juwainhq.github.io/watchlist/",
+          "lang": "JavaScript",
+          "updated": "Dec 2026",
+          "desc": "The collection behind the Off Course rail — shows, films and anime sorted by feel, with a live admin."
+        },
+        {
+          "name": "nova",
+          "url": "https://github.com/juwainhq/nova",
+          "home": "https://juwainhq.github.io/nova/",
+          "lang": "JavaScript",
+          "updated": "Oct 2026",
+          "desc": "Voice-first personal assistant — browser speech recognition and in-browser neural speech."
+        },
+        {
+          "name": "LumaGrain",
+          "url": "https://github.com/juwainhq/LumaGrain",
+          "lang": "JavaScript",
+          "updated": "Sep 2026",
+          "desc": "Cinematic film grain, bloom and halation for Adobe Premiere Pro — a native-effects CEP panel."
+        },
+        {
+          "name": "film-lab",
+          "url": "https://github.com/juwainhq/film-lab",
+          "home": "https://juwainhq.github.io/film-lab",
+          "lang": "HTML",
+          "updated": "Oct 2026",
+          "desc": "Night streets, grain, long exposures — the film photography journal behind the studio's eye."
+        },
+        {
+          "name": "portfolio",
+          "url": "https://github.com/juwainhq/portfolio",
+          "home": "https://juwainhq.github.io/portfolio/",
+          "lang": "TypeScript",
+          "updated": "Sep 2026",
+          "desc": "This site — a static export wearing its redesign layer."
+        },
+        {
+          "name": "mammi-biology-project",
+          "url": "https://github.com/juwainhq/mammi-biology-project",
+          "lang": "TypeScript",
+          "updated": "Oct 2026",
+          "desc": "HSC Biology Question Builder — exam papers from images to editable .docx, no backend required."
+        },
+        {
+          "name": "surviver",
+          "url": "https://github.com/juwainhq/surviver",
+          "lang": "HTML",
+          "updated": "Nov 2026",
+          "desc": ""
+        },
+        {
+          "name": "film",
+          "url": "https://github.com/juwainhq/film",
+          "lang": "JavaScript",
+          "updated": "Sep 2026",
+          "desc": "Built with Freebuff Cloud."
+        }
+      ]
+    },
+    "theme": "mischief"
+  }
+}

@@ -7,14 +7,14 @@
 <title>Studio Admin — Juwain Haque</title>
 <style>
   :root {
-    --bg: #141436;
-    --panel: #1b1b45;
-    --panel-2: #20204e;
-    --fg: #f6f6fd;
-    --muted: #a9a9c9;
-    --line: rgba(246, 246, 253, 0.13);
-    --ring: #8fa0ff;
-    --grad: linear-gradient(120deg, #8fa0ff 0%, #a78bfa 45%, #f472b6 100%);
+    --bg: #07120E;
+    --panel: #0B1B14;
+    --panel-2: #123D2B;
+    --fg: #E8E5DA;
+    --muted: #A7B5AB;
+    --line: rgba(200, 163, 77, 0.24);
+    --ring: #C8A34D;
+    --grad: linear-gradient(120deg, #C8A34D 0%, #F1D58A 45%, #123D2B 100%);
     --ok: #7ee0b8;
     --danger: #ff9db3;
     --radius: 10px;
@@ -36,7 +36,7 @@
   input, textarea, select {
     font: inherit;
     color: var(--fg);
-    background: rgba(20, 20, 54, 0.75);
+    background: rgba(7, 18, 14, 0.82);
     border: 1px solid var(--line);
     border-radius: 8px;
     padding: 8px 10px;
@@ -46,10 +46,10 @@
   }
   input:focus, textarea:focus, select:focus {
     border-color: var(--ring);
-    box-shadow: 0 0 0 3px rgba(143, 160, 255, 0.2);
+    box-shadow: 0 0 0 3px rgba(200, 163, 77, 0.2);
   }
   textarea { resize: vertical; min-height: 72px; line-height: 1.5; }
-  input[type="checkbox"] { width: auto; accent-color: #a78bfa; }
+  input[type="checkbox"] { width: auto; accent-color: #C8A34D; }
   input[type="number"] { width: 90px; }
   select { width: auto; min-width: 130px; }
 
@@ -96,7 +96,7 @@
   .btn:hover { background: rgba(246, 246, 253, 0.07); }
   .btn.primary {
     background: var(--grad);
-    color: #141436;
+    color: #07120E;
     font-weight: 700;
     border: 0;
   }
@@ -432,7 +432,7 @@
     text-align: center;
     transition: border-color 0.2s ease, background 0.2s ease;
   }
-  .updrop.over { border-color: #8fa0ff; background: rgba(143, 160, 255, 0.08); }
+  .updrop.over { border-color: #C8A34D; background: rgba(200, 163, 77, 0.08); }
   .updrop input[type="file"] { max-width: 100%; color: rgba(246, 246, 253, 0.7); font-size: 12px; }
   .uphint { margin: 10px 0 0; font-size: 11px; letter-spacing: 0.04em; color: rgba(246, 246, 253, 0.45); }
   .upprev { display: flex; align-items: center; gap: 12px; margin-top: 12px; }
@@ -442,7 +442,7 @@
   .theme-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(148px, 1fr)); gap: 12px; }
   .theme-card { display: flex; flex-direction: column; gap: 8px; padding: 10px; border-radius: 12px; border: 1px solid rgba(246, 246, 253, 0.14); background: rgba(246, 246, 253, 0.04); cursor: pointer; text-align: left; transition: border-color 0.2s ease, transform 0.2s ease; }
   .theme-card:hover { border-color: rgba(246, 246, 253, 0.34); }
-  .theme-card.is-on { border-color: #a78bfa; box-shadow: 0 0 0 1px #a78bfa; }
+  .theme-card.is-on { border-color: #C8A34D; box-shadow: 0 0 0 1px #C8A34D; }
   .theme-card__sws { display: flex; flex-direction: column; gap: 4px; }
   .theme-card__sw { display: block; height: 22px; border-radius: 6px; }
   .theme-card__sw--light { border: 1px solid rgba(20, 20, 34, 0.12); }
@@ -519,13 +519,15 @@
     </div>
   </div>
 
+<script src="/portfolio/scripts/site-defaults.js"></script>
+<script src="/portfolio/scripts/site-config.js"></script>
 <script>
 (function () {
   "use strict";
 
   /* ================= constants & session ================= */
-  var SUPA_URL = "https://pqzjbvtkubgvaytofjop.supabase.co";
-  var SUPA_KEY = "sb_publishable_G3GxhiMtpaAPBKfdXb55pQ_204QXN2B";
+  var SUPA_URL = window.PortfolioConfig && window.PortfolioConfig.supabaseUrl || "https://pqzjbvtkubgvaytofjop.supabase.co";
+  var SUPA_KEY = window.PortfolioConfig && window.PortfolioConfig.supabasePublishableKey || "sb_publishable_G3GxhiMtpaAPBKfdXb55pQ_204QXN2B";
   var CONFIG_KEY = "site-config-v2";
   var DRAFT_KEY = "rj-admin-draft";
 
@@ -556,7 +558,7 @@
     { id: "rj-stats", label: "Stats", visible: true },
     { id: "rj-journey", label: "Journey", visible: true },
     { id: "work", label: "Selected Work", visible: true },
-    { id: "highlights", label: "Highlights", visible: true },
+    { id: "highlights", label: "Highlights", visible: false },
     { id: "services", label: "Services", visible: true },
     { id: "how-i-work", label: "How I Work", visible: true },
     { id: "rj-extras", label: "Extras", visible: true },
@@ -567,7 +569,7 @@
   ];
 
   var RJ_DEFAULTS = {
-    theme: "original",
+    theme: "mischief",
     videos: [],
     about: {
       portrait: "images/gallery/portrait.webp",
@@ -660,6 +662,13 @@
     }
   };
 
+  // Use the same content model as the static generator when the database or
+  // local cache is empty. This prevents an offline editor from erasing work.
+  if (window.PORTFOLIO_DEFAULTS) {
+    if (window.PORTFOLIO_DEFAULTS.rj) RJ_DEFAULTS = window.PORTFOLIO_DEFAULTS.rj;
+    if (window.PORTFOLIO_DEFAULTS.sections) DEFAULT_SECTIONS = window.PORTFOLIO_DEFAULTS.sections;
+  }
+
   /* ================= tab schema ================= */
   /* type: text | textarea | lines | url | check | num | list | tuplelist | sections | lineslist */
   /* sidebar + accordion icons (Lucide line set; GitHub/Instagram from simple-icons) */
@@ -697,13 +706,13 @@
       { p: "location", label: "Location", type: "text" },
       { p: "favicon", label: "Favicon URL", type: "url" }
     ]},
-    { id: "theme", ico: "palette", label: "Theme", lede: "Accent theme for the whole site — the original Soft Indigo look, the classic all-black palette, plus four color alternatives. Every theme covers both dark and light mode; Publish to apply it everywhere.", fields: [
+    { id: "theme", ico: "palette", label: "Theme", lede: "Choose the default visitor theme: God of Mischief, Sacred Timeline, The Void, or Original Monochrome. A visitor can still override it with the site-wide switcher; Publish to apply the default everywhere.", fields: [
       { p: "__themes", type: "themes" }
     ]},
     { id: "hero", ico: "panel-top", label: "Hero", lede: "Status line, call-to-action and the corner meta lines.", fields: [
       { p: "heroStatusText", label: "Status line", type: "text", hint: "Top-left availability/status text" },
       { p: "heroButtonText", label: "Button label", type: "text" },
-      { p: "heroButtonTarget", label: "Button target", type: "text", hint: "Anchor (#work) or URL" },
+      { p: "heroButtonTarget.href", label: "Button target", type: "text", hint: "Anchor (#work), /work, or URL" },
       { p: "heroTopRight", label: "Top-right lines", type: "lines", hint: "One line per row — established + clock" },
       { p: "heroBottomLeft", label: "Bottom-left lines", type: "lines", hint: "One line per row" }
     ]},
@@ -745,7 +754,29 @@
     { id: "work", ico: "layout-grid", label: "Work", lede: "Archive heading, projects and the “How I Work” steps. Each project card’s Upload button sets its image — or drag & drop a photo anywhere.", fields: [
       { p: "workHeading", label: "Section heading", type: "text" },
       { p: "workFooterNote", label: "Archive meta note", type: "text" },
-      { p: "projects", label: "Projects", type: "list", autoFields: true },
+      { p: "projects", label: "Projects", type: "list", rowFields: [
+        { k: "title", label: "Title", type: "text" },
+        { k: "slug", label: "Slug", type: "text", hint: "project-01…project-07 use static pages; other slugs use the dynamic case-study route" },
+        { k: "number", label: "Number", type: "text" },
+        { k: "category", label: "Category", type: "text" },
+        { k: "description", label: "Card description", type: "textarea" },
+        { k: "year", label: "Year", type: "text" },
+        { k: "client", label: "Client", type: "text" },
+        { k: "services", label: "Tools / services (one per line)", type: "lines" },
+        { k: "image", label: "Published image URL", type: "image" },
+        { k: "fallbackImage", label: "Local fallback image", type: "image" },
+        { k: "gallery", label: "Gallery images (one URL per line)", type: "lines" },
+        { k: "href", label: "Custom case-study URL (optional)", type: "url" },
+        { k: "featured", label: "Featured on homepage", type: "check" },
+        { k: "highlight", label: "Show in highlights", type: "check" },
+        { k: "hidden", label: "Hidden / do not publish", type: "check" },
+        { k: "overview", label: "Case-study overview", type: "textarea" },
+        { k: "challenge", label: "The problem", type: "textarea" },
+        { k: "approach", label: "The creative idea", type: "textarea" },
+        { k: "process", label: "Design & development", type: "textarea" },
+        { k: "result", label: "Final result", type: "textarea" },
+        { k: "lessons", label: "Lessons learned", type: "textarea" }
+      ] },
       { p: "howIWorkHeading", label: "How I Work heading", type: "text" },
       { p: "howIWorkSteps", label: "How I Work steps", type: "list", autoFields: true }
     ]},
@@ -810,7 +841,7 @@
       { p: "contactSuccessMessage", label: "Success message", type: "textarea" },
       { p: "contactFormRecipient", label: "Form recipient", type: "text", hint: "Where form submissions are sent" }
     ]},
-    { id: "nav", ico: "menu", label: "Navigation", lede: "Header links. Duplicate labels collapse automatically on the site.", fields: [
+    { id: "nav", ico: "menu", label: "Navigation", lede: "Header links. Section anchors and Pages routes are resolved for the /portfolio export.", fields: [
       { p: "navLinks", label: "Links", type: "list",
         rowFields: [
           { k: "label", label: "Label", type: "text" },
@@ -948,7 +979,7 @@
         "<input type=\"text\" inputmode=\"url\"" + data +
         ' placeholder="Image URL, or upload a file" value="' + esc(src) + '" />' +
         '<div class="imgctl__row">' +
-        '<label class="mini imgbtn">Upload<input type="file" accept="image/*" hidden data-rj-inline /></label>' +
+        '<label class="mini imgbtn">Upload<input type="file" accept="image/jpeg,image/png,image/webp,image/avif" hidden data-rj-inline /></label>' +
         '<span class="imgstat" aria-live="polite"></span>' +
         "</div></div></div>"
       );
@@ -1105,6 +1136,11 @@
   }
 
   /* ================= inline row image uploads ================= */
+  var IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp", "image/avif"];
+  var VIDEO_TYPES = ["video/mp4", "video/webm", "video/quicktime"];
+  function isImageType(type) { return IMAGE_TYPES.indexOf(type) !== -1; }
+  function isVideoType(type) { return VIDEO_TYPES.indexOf(type) !== -1; }
+  function validImage(file) { return file && isImageType(file.type) && file.size <= 25 * 1024 * 1024; }
   /* Every image field (photos src, instagram src, watchlist poster, work
      image, About portrait) renders an Upload button inside its row card.
      Flow: objectURL preview on the row thumb instantly -> webp compress
@@ -1137,7 +1173,7 @@
     var say = function (text, cls) {
       if (stat) { stat.textContent = text; stat.className = "imgstat" + (cls ? " " + cls : ""); }
     };
-    if (!/^image\//.test(file.type)) { say("Not an image file", "err"); return; }
+    if (!validImage(file)) { say("Choose a JPG, PNG, WebP or AVIF image up to 25 MB", "err"); return; }
     if (fileInput.dataset.rjbusy) return; // one upload at a time per card
     fileInput.dataset.rjbusy = "1";
 
@@ -1239,9 +1275,10 @@
     });
   }
 
-  function storageUpload(path, blob) {
+  function storageUpload(path, blob, bucket) {
+    bucket = bucket || "project-images";
     var attempt = function (retried) {
-      return fetch(SUPA_URL + "/storage/v1/object/project-images/" + path, {
+      return fetch(SUPA_URL + "/storage/v1/object/" + bucket + "/" + path, {
         method: "POST",
         headers: authHeaders({ "Content-Type": blob.type || "image/webp", "x-upsert": "true" }),
         body: blob,
@@ -1254,7 +1291,7 @@
             throw new Error("storage rejected the file (HTTP " + r.status + "): " + t.slice(0, 120));
           });
         }
-        return SUPA_URL + "/storage/v1/object/public/project-images/" + path;
+        return SUPA_URL + "/storage/v1/object/public/" + bucket + "/" + path;
       });
     };
     return attempt(false);
@@ -1276,7 +1313,7 @@
     return (
       '<div class="group"><div class="ghead"><h3>Upload a vertical video</h3></div>' +
       '<div class="updrop" id="vidDrop">' +
-      '<input type="file" id="vidFile" accept="video/mp4,video/webm,video/quicktime,video/*" />' +
+      '<input type="file" id="vidFile" accept="video/mp4,video/webm,video/quicktime" />' +
       '<p class="uphint">Drop a vertical video here, or pick one above · MP4/WebM · up to 50 MB · added to the Videos rail</p>' +
       "</div>" +
       '<div class="upprev" id="vidPrev" hidden><video muted playsinline></video><span id="vidInfo"></span></div>' +
@@ -1289,8 +1326,8 @@
   function previewVideo(file) {
     if (!file) return;
     var msg = $("vidMsg");
-    if (!/^video\//.test(file.type)) {
-      msg.textContent = "Please choose a video file.";
+    if (!isVideoType(file.type)) {
+      msg.textContent = "Please choose an MP4, WebM or QuickTime video.";
       msg.className = "upmsg err";
       return;
     }
@@ -1321,7 +1358,7 @@
     msg.textContent = "Uploading…";
     var ext = (file.name.match(/\.[a-z0-9]+$/i) || [".mp4"])[0].toLowerCase();
     var path = "videos/" + Date.now() + "-" + slugify(file.name) + ext;
-    storageUpload(path, file)
+    storageUpload(path, file, "project-videos")
       .then(function (url) {
         ensureRjPath("rj.videos");
         var list = getPath("rj.videos");
@@ -1353,18 +1390,16 @@
 
   /* ---------------- theme picker ---------------- */
   var THEMES = [
-    { id: "original", name: "Original", dark: "#8fa0ff,#a78bfa,#f472b6", light: "#4f46e5,#6d28d9,#ad1457" },
-    { id: "black", name: "All Black", dark: "#fafafa,#d4d4d8,#a1a1aa", light: "#18181b,#3f3f46,#52525b" },
-    { id: "ocean", name: "Ocean", dark: "#8fd3ff,#5ec8f5,#45e0d4", light: "#075985,#0369a1,#0f766e" },
-    { id: "emerald", name: "Emerald", dark: "#6ee7b7,#34d399,#2dd4bf", light: "#047857,#065f46,#0f766e" },
-    { id: "sunset", name: "Sunset", dark: "#fcd34d,#fb923c,#fb7185", light: "#b45309,#c2410c,#be123c" },
-    { id: "rose", name: "Rose", dark: "#fbcfe8,#f9a8d4,#f472b6", light: "#be185d,#9d174d,#ad1457" }
+    { id: "mischief", name: "God of Mischief", dark: "#07120E,#123D2B,#C8A34D", light: "#E8E5DA,#C8A34D,#123D2B" },
+    { id: "timeline", name: "Sacred Timeline", dark: "#160E08,#7C3F1D,#F0A34A", light: "#F4E7D3,#F0A34A,#7C3F1D" },
+    { id: "void", name: "The Void", dark: "#08050F,#2A1747,#B58CFF", light: "#EEE8FA,#B58CFF,#2A1747" },
+    { id: "monochrome", name: "Original Monochrome", dark: "#080808,#3F3F3F,#E8E5DA", light: "#F2F2F2,#18181B,#E8E5DA" }
   ];
 
   function renderThemePicker() {
-    var cur = getPath("rj.theme") || "original";
-    var html = '<div class="group"><div class="ghead"><h3>Site theme</h3></div>' +
-      '<p class="lede" style="margin:0 0 14px">Two strips per theme: dark mode on top, light mode below. Includes the original Soft Indigo look and the classic all-black site palette.</p>' +
+    var cur = getPath("rj.theme") || "mischief";
+    var html = '<div class="group"><div class="ghead"><h3>Default site theme</h3></div>' +
+      '<p class="lede" style="margin:0 0 14px">Four cinematic palettes. Visitors can override this choice with the persistent theme switcher on every public page.</p>' +
       '<div class="theme-grid">';
     THEMES.forEach(function (t) {
       html +=
@@ -1391,8 +1426,8 @@
 
   function mediaTargetFor(tabId, type) {
     // Videos are welcome on every tab — they always land in the rail.
-    if (/^video\//.test(type || "")) return { kind: "video", tab: "videos", label: "Videos rail" };
-    if (!/^image\//.test(type || "")) return null;
+    if (isVideoType(type)) return { kind: "video", tab: "videos", label: "Videos rail" };
+    if (!isImageType(type)) return null;
     if (tabId === "photos") return { kind: "image", tab: "photos", label: "Photos gallery" };
     if (tabId === "instagram") return { kind: "image", tab: "instagram", label: "Instagram feed" };
     if (tabId === "about") return { kind: "image", tab: "about", label: "About portrait" };
@@ -1440,12 +1475,12 @@
     var done = function () { dropBusy = false; hideDropOverlay(); };
 
     if (target.kind === "video") {
-      if (!/^video\//.test(file.type)) { toast("Please choose a video file", true); done(); return; }
+      if (!isVideoType(file.type)) { toast("Please choose an MP4, WebM or QuickTime video", true); done(); return; }
       if (file.size > 50 * 1024 * 1024) { toast("That video is over 50 MB", true); done(); return; }
       var vext = (file.name.match(/\.[a-z0-9]+$/i) || [".mp4"])[0].toLowerCase();
       var vpath = "videos/" + Date.now() + "-" + slugify(file.name) + vext;
       showDropOverlay("", "Uploading video…");
-      storageUpload(vpath, file)
+      storageUpload(vpath, file, "project-videos")
         .then(function (url) {
           ensureRjPath("rj.videos");
           var list = getPath("rj.videos");
@@ -1461,7 +1496,7 @@
       return;
     }
 
-    if (!/^image\//.test(file.type)) { toast("Please choose an image file", true); done(); return; }
+    if (!validImage(file)) { toast("Choose a JPG, PNG, WebP or AVIF image up to 25 MB", true); done(); return; }
     showDropOverlay("", "Compressing…");
     compressSafe(file)
       .then(function (out) {
@@ -1495,7 +1530,20 @@
         } else if (target.tab === "work") {
           var pr = getPath("projects");
           if (!Array.isArray(pr)) pr = [];
-          pr.push({ title: name, category: "", image: url });
+          pr.push({
+            slug: "project-" + Date.now(),
+            number: String(pr.length + 1).padStart(2, "0"),
+            title: name,
+            category: "",
+            description: "",
+            year: "",
+            client: "",
+            services: [],
+            image: url,
+            featured: false,
+            highlight: false,
+            hidden: false
+          });
           setPath("projects", pr);
           markDirty("work");
         }
@@ -1729,20 +1777,33 @@
 
   /* ================= load / publish ================= */
   function normalizeConfig(cfg) {
+    if (window.PortfolioConfig && typeof window.PortfolioConfig.normalizeConfig === "function") {
+      return window.PortfolioConfig.normalizeConfig(cfg);
+    }
     if (!cfg || typeof cfg !== "object") cfg = {};
     if (cfg.config && typeof cfg.config === "object") cfg = cfg.config;
-    if (!cfg.rj) cfg.rj = JSON.parse(JSON.stringify(RJ_DEFAULTS));
-    else {
-      // fill any missing rj sub-blocks from defaults
-      Object.keys(RJ_DEFAULTS).forEach(function (k) {
-        if (cfg.rj[k] == null) cfg.rj[k] = JSON.parse(JSON.stringify(RJ_DEFAULTS[k]));
-      });
-    }
-    if (!Array.isArray(cfg.sections) || !cfg.sections.length) cfg.sections = JSON.parse(JSON.stringify(DEFAULT_SECTIONS));
-    if (!Array.isArray(cfg.navLinks)) cfg.navLinks = [];
-    if (!Array.isArray(cfg.socials)) cfg.socials = [];
-    if (!Array.isArray(cfg.services)) cfg.services = [];
-    if (!Array.isArray(cfg.projects)) cfg.projects = [];
+    function clone(value) { return value == null ? value : JSON.parse(JSON.stringify(value)); }
+    var shared = window.PORTFOLIO_DEFAULTS || {};
+    cfg = Object.assign(clone(shared), clone(cfg));
+    cfg.rj = Object.assign(clone(RJ_DEFAULTS), clone(cfg.rj || {}));
+    var themeMap = { original: "mischief", emerald: "mischief", ocean: "mischief", sunset: "timeline", rose: "timeline", black: "monochrome" };
+    cfg.rj.theme = themeMap[cfg.rj.theme] || cfg.rj.theme || "mischief";
+    if (["mischief", "timeline", "void", "monochrome"].indexOf(cfg.rj.theme) === -1) cfg.rj.theme = "mischief";
+
+    // Keep every published section ID and its order. The public renderer maps
+    // legacy aliases to page regions; the editor must not discard those IDs.
+    var sourceSections = Array.isArray(cfg.sections) ? cfg.sections : (Array.isArray(shared.sections) ? shared.sections : DEFAULT_SECTIONS);
+    var sections = [], seen = {};
+    sourceSections.forEach(function (section) {
+      if (!section || !section.id || seen[section.id]) return;
+      seen[section.id] = true;
+      sections.push({ id: section.id, label: section.label || section.id, visible: section.visible !== false });
+    });
+    cfg.sections = sections;
+    if (!Array.isArray(cfg.navLinks)) cfg.navLinks = clone(shared.navLinks || []);
+    if (!Array.isArray(cfg.socials)) cfg.socials = clone(shared.socials || []);
+    if (!Array.isArray(cfg.services)) cfg.services = clone(shared.services || []);
+    if (!Array.isArray(cfg.projects)) cfg.projects = clone(shared.projects || []);
     return cfg;
   }
 
@@ -1810,7 +1871,7 @@
         updateStatus();
         renderTabs();
         pushPreview();
-        toast("Published — the live site now has these values");
+        toast("Published to Supabase — rebuild and deploy the static export to update no-JS HTML");
       })
       .catch(function (err) {
         state.publishing = false;
@@ -1950,7 +2011,7 @@
     var path = btn.getAttribute("data-path");
 
     if (act === "theme") {
-      setPath("rj.theme", btn.getAttribute("data-theme") || "original");
+      setPath("rj.theme", btn.getAttribute("data-theme") || "mischief");
       markDirty("theme");
       renderEditor();
       return;

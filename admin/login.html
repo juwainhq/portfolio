@@ -7,13 +7,13 @@
 <title>Admin sign in — Juwain Haque</title>
 <style>
   :root {
-    --bg: #141436;
-    --bg-2: #1b1b45;
-    --fg: #f6f6fd;
-    --muted: #a9a9c9;
-    --line: rgba(246, 246, 253, 0.14);
-    --ring: #8fa0ff;
-    --grad: linear-gradient(120deg, #8fa0ff 0%, #a78bfa 45%, #f472b6 100%);
+    --bg: #07120E;
+    --bg-2: #0B1B14;
+    --fg: #E8E5DA;
+    --muted: #A7B5AB;
+    --line: rgba(200, 163, 77, 0.24);
+    --ring: #C8A34D;
+    --grad: linear-gradient(120deg, #C8A34D 0%, #F1D58A 45%, #123D2B 100%);
     --danger: #ff9db3;
   }
   * { box-sizing: border-box; }
@@ -23,8 +23,8 @@
     font: 15px/1.55 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
     color: var(--fg);
     background:
-      radial-gradient(1100px 600px at 12% -8%, rgba(99, 102, 241, 0.28), transparent 60%),
-      radial-gradient(900px 520px at 100% 100%, rgba(167, 139, 250, 0.18), transparent 55%),
+      radial-gradient(1100px 600px at 12% -8%, rgba(18, 61, 43, 0.72), transparent 60%),
+      radial-gradient(900px 520px at 100% 100%, rgba(200, 163, 77, 0.14), transparent 55%),
       var(--bg);
     display: grid;
     place-items: center;
@@ -32,7 +32,7 @@
   }
   .card {
     width: min(400px, 100%);
-    background: rgba(27, 27, 69, 0.82);
+    background: rgba(11, 27, 20, 0.92);
     border: 1px solid var(--line);
     border-radius: 16px;
     padding: 30px 28px 26px;
@@ -66,7 +66,7 @@
     padding: 11px 12px;
     border-radius: 9px;
     border: 1px solid var(--line);
-    background: rgba(20, 20, 54, 0.8);
+    background: rgba(7, 18, 14, 0.9);
     color: var(--fg);
     font-size: 15px;
     outline: none;
@@ -74,7 +74,7 @@
   }
   input:focus {
     border-color: var(--ring);
-    box-shadow: 0 0 0 3px rgba(143, 160, 255, 0.22);
+    box-shadow: 0 0 0 3px rgba(200, 163, 77, 0.22);
   }
   button {
     width: 100%;
@@ -83,7 +83,7 @@
     border: 0;
     border-radius: 9px;
     background: var(--grad);
-    color: #141436;
+    color: #07120E;
     font-size: 14px;
     font-weight: 700;
     letter-spacing: 0.08em;
@@ -136,10 +136,12 @@
     </div>
     <p class="note">Publishing writes to the site's config table — only the owner's account is allowed by database policy.</p>
   </main>
+<script src="/portfolio/scripts/site-defaults.js"></script>
+<script src="/portfolio/scripts/site-config.js"></script>
 <script>
 (function () {
-  var SUPA_URL = "https://pqzjbvtkubgvaytofjop.supabase.co";
-  var SUPA_KEY = "sb_publishable_G3GxhiMtpaAPBKfdXb55pQ_204QXN2B";
+  var SUPA_URL = window.PortfolioConfig && window.PortfolioConfig.supabaseUrl || "https://pqzjbvtkubgvaytofjop.supabase.co";
+  var SUPA_KEY = window.PortfolioConfig && window.PortfolioConfig.supabasePublishableKey || "sb_publishable_G3GxhiMtpaAPBKfdXb55pQ_204QXN2B";
 
   try {
     var s = JSON.parse(sessionStorage.getItem("rj-admin-session") || "null");
