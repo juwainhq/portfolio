@@ -3,7 +3,9 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="description" content="Studio admin for juwainhaque.com — drafts, publishing, uploads and the contact inbox." />
 <meta name="robots" content="noindex, nofollow" />
+<meta name="referrer" content="strict-origin-when-cross-origin" />
 <title>Studio Admin — Juwain Haque</title>
 <style>
   :root {
@@ -299,6 +301,29 @@
 
   .check { display: flex; align-items: center; gap: 9px; font-size: 13.5px; color: var(--fg); }
   .check input { width: 16px; height: 16px; }
+
+  /* ---------- inbox ---------- */
+  .inbox { display: grid; gap: 10px; }
+  .msg {
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 12px 14px;
+    background: rgba(20, 20, 54, 0.4);
+  }
+  .msg header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 10px;
+    margin-bottom: 6px;
+  }
+  .msg header b { font-size: 13px; }
+  .msg header a { color: var(--ring); font-size: 12px; text-decoration: none; }
+  .msg header a:hover { text-decoration: underline; }
+  .msg header span { margin-left: auto; font-size: 11px; color: var(--muted); }
+  .msg p { margin: 0; font-size: 13px; line-height: 1.55; color: var(--fg); opacity: 0.92; white-space: pre-wrap; }
+  .msg__tools { margin-top: 8px; }
+  .msg__tools .mini { text-decoration: none; display: inline-block; }
 
   /* ---------- preview ---------- */
   .preview {
@@ -685,6 +710,8 @@
     "share-2": '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3" /> <circle cx="6" cy="12" r="3" /> <circle cx="18" cy="19" r="3" /> <line x1="8.59" x2="15.42" y1="13.51" y2="17.49" /> <line x1="15.41" x2="8.59" y1="6.51" y2="10.49" /></svg>',
     "layers": '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z" /> <path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12" /> <path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17" /></svg>',
     "panel-bottom": '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2" /> <path d="M3 15h18" /></svg>',
+    "tag": '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.6 2.6a2 2 0 0 0-1.4-.6H4a2 2 0 0 0-2 2v7.2a2 2 0 0 0 .6 1.4l8.2 8.2a2 2 0 0 0 2.8 0l7.2-7.2a2 2 0 0 0 0-2.8Z"/><circle cx="7.5" cy="7.5" r="1.2"/></svg>',
+    "inbox": '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.4 5.1 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.4-6.9A2 2 0 0 0 16.8 4H7.2a2 2 0 0 0-1.8 1.1Z"/></svg>',
     "chev": '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg>',
   };
 
@@ -697,7 +724,7 @@
       { p: "location", label: "Location", type: "text" },
       { p: "favicon", label: "Favicon URL", type: "url" }
     ]},
-    { id: "theme", ico: "palette", label: "Theme", lede: "Accent theme for the whole site — the original Soft Indigo look, the classic all-black palette, plus four color alternatives. Every theme covers both dark and light mode; Publish to apply it everywhere.", fields: [
+    { id: "theme", ico: "palette", label: "Theme", lede: "The default palette visitors see. Archive is the night wing (gold on near-black), Atrium is the day wing (parchment and ink), Variant is the hidden branch — visitors can still switch themes themselves in the header.", fields: [
       { p: "__themes", type: "themes" }
     ]},
     { id: "hero", ico: "panel-top", label: "Hero", lede: "Status line, call-to-action and the corner meta lines.", fields: [
@@ -745,7 +772,29 @@
     { id: "work", ico: "layout-grid", label: "Work", lede: "Archive heading, projects and the “How I Work” steps. Each project card’s Upload button sets its image — or drag & drop a photo anywhere.", fields: [
       { p: "workHeading", label: "Section heading", type: "text" },
       { p: "workFooterNote", label: "Archive meta note", type: "text" },
-      { p: "projects", label: "Projects", type: "list", autoFields: true },
+      { p: "projects", label: "Projects", type: "list",
+        rowFields: [
+          { k: "number", label: "File number", type: "text" },
+          { k: "title", label: "Title", type: "text" },
+          { k: "slug", label: "Slug (URL)", type: "text" },
+          { k: "category", label: "Category", type: "text" },
+          { k: "year", label: "Year", type: "text" },
+          { k: "client", label: "Client", type: "text" },
+          { k: "layout", label: "Card layout", type: "select", options: ["featured", "wide", "portrait", "square", "gallery"] },
+          { k: "featured", label: "Feature on home", type: "check" },
+          { k: "highlight", label: "Show in highlights", type: "check" },
+          { k: "hidden", label: "Hide from the site", type: "check" },
+          { k: "image", label: "Cover image", type: "image" },
+          { k: "gallery", label: "Gallery paths (one per line)", type: "lines" },
+          { k: "services", label: "Services (one per line)", type: "lines" },
+          { k: "tools", label: "Tools (one per line)", type: "lines" },
+          { k: "description", label: "Short description", type: "textarea" },
+          { k: "problem", label: "The problem", type: "textarea" },
+          { k: "idea", label: "The creative idea", type: "textarea" },
+          { k: "process", label: "Design & development", type: "textarea" },
+          { k: "result", label: "The result", type: "textarea" },
+          { k: "lessons", label: "Lessons learned", type: "textarea" }
+        ] },
       { p: "howIWorkHeading", label: "How I Work heading", type: "text" },
       { p: "howIWorkSteps", label: "How I Work steps", type: "list", autoFields: true }
     ]},
@@ -834,6 +883,13 @@
           { k: "id", label: "ID", type: "text" },
           { k: "visible", label: "Visible", type: "check" }
         ] }
+    ]},
+    { id: "categories", ico: "tag", label: "Categories", lede: "The categories used by the archive filters and case-study meta. Projects can also use a category that is not listed here — it will appear automatically.", fields: [
+      { p: "categories", label: "Categories", type: "list",
+        rowFields: [{ k: "id", label: "ID", type: "text" }, { k: "label", label: "Label", type: "text" }] }
+    ]},
+    { id: "messages", ico: "inbox", label: "Messages", lede: "Contact form submissions, straight from the database. Read-only — reply by email from your own inbox.", fields: [
+      { p: "__inbox", type: "inbox" }
     ]},
     { id: "footer", ico: "panel-bottom", label: "Footer", lede: "Footer identity and copyright.", fields: [
       { p: "footerBusinessName", label: "Business name", type: "text" },
@@ -976,19 +1032,40 @@
   }
 
   /* ---------- list editors ---------- */
+  var FIELD_LABELS = {
+    number: "File number", slug: "Slug (URL)", title: "Title", category: "Category",
+    year: "Year", client: "Client", description: "Short description", overview: "Overview",
+    problem: "The problem", idea: "The creative idea", process: "Design & development",
+    result: "The result", lessons: "Lessons learned", tools: "Tools (one per line)",
+    services: "Services (one per line)", gallery: "Gallery image paths (one per line)",
+    image: "Cover image", layout: "Card layout", featured: "Feature on the home page",
+    highlight: "Show in highlights", hidden: "Hide from the site", fit: "Image fit",
+    galleryFit: "Gallery fit", featuredRank: "Featured order (1 = first)"
+  };
+  var LONG_TEXT_KEYS = ["problem", "idea", "process", "result", "lessons", "description", "overview", "note", "text", "desc", "caption", "sub", "bio"];
+
   function autoRowFields(list) {
     var keys = [];
+    var sample = {};
     (list || []).forEach(function (row) {
       if (row && typeof row === "object") {
-        Object.keys(row).forEach(function (k) { if (keys.indexOf(k) === -1) keys.push(k); });
+        Object.keys(row).forEach(function (k) {
+          if (keys.indexOf(k) === -1) { keys.push(k); sample[k] = row[k]; }
+          else if (sample[k] == null) sample[k] = row[k];
+        });
       }
     });
     return keys.map(function (k) {
+      var v = sample[k];
       var type = "text";
-      if (k === "image" || k === "img" || k === "src") type = "image";
-      else if (k === "url" || k === "href") type = "url";
-      else if (k === "description" || k === "note") type = "textarea";
-      return { k: k, label: k.replace(/([A-Z])/g, " $1").replace(/^./, function (c) { return c.toUpperCase(); }), type: type };
+      if (typeof v === "boolean") type = "check";
+      else if (Array.isArray(v)) type = "lines";
+      else if (k === "image" || k === "img" || k === "src") type = "image";
+      else if (k === "url" || k === "href" || k === "home") type = "url";
+      else if (k === "hidden") type = "check";
+      else if (LONG_TEXT_KEYS.indexOf(k) !== -1) type = "textarea";
+      var label = FIELD_LABELS[k] || k.replace(/([A-Z])/g, " $1").replace(/^./, function (c) { return c.toUpperCase(); });
+      return { k: k, label: label, type: type };
     });
   }
 
@@ -1353,18 +1430,50 @@
 
   /* ---------------- theme picker ---------------- */
   var THEMES = [
-    { id: "original", name: "Original", dark: "#8fa0ff,#a78bfa,#f472b6", light: "#4f46e5,#6d28d9,#ad1457" },
-    { id: "black", name: "All Black", dark: "#fafafa,#d4d4d8,#a1a1aa", light: "#18181b,#3f3f46,#52525b" },
-    { id: "ocean", name: "Ocean", dark: "#8fd3ff,#5ec8f5,#45e0d4", light: "#075985,#0369a1,#0f766e" },
-    { id: "emerald", name: "Emerald", dark: "#6ee7b7,#34d399,#2dd4bf", light: "#047857,#065f46,#0f766e" },
-    { id: "sunset", name: "Sunset", dark: "#fcd34d,#fb923c,#fb7185", light: "#b45309,#c2410c,#be123c" },
-    { id: "rose", name: "Rose", dark: "#fbcfe8,#f9a8d4,#f472b6", light: "#be185d,#9d174d,#ad1457" }
+    { id: "archive", name: "Archive — night", dark: "#e8d9a8,#c9a227,#8a6a12", light: "#f3eee2,#c9a227,#6d5410" },
+    { id: "atrium", name: "Atrium — day", dark: "#f3eee2,#c9a227,#2f5d4a", light: "#14130f,#8a6a12,#2f5d4a" },
+    { id: "variant", name: "Variant — branch 404", dark: "#f0dda4,#d8b24a,#7bd0a6", light: "#05110d,#d8b24a,#7bd0a6" }
   ];
+
+  /* ---------- inbox (contact messages) ---------- */
+  var inboxCache = null;
+
+  function renderInbox() {
+    setTimeout(loadInbox, 0);
+    return '<div class="group"><div class="ghead"><h3>Contact messages</h3><span class="spacer"></span>' +
+      '<button type="button" class="mini" data-act="inbox-reload">Refresh</button></div>' +
+      '<p class="lede" style="margin:0 0 14px">Newest first, straight from the live database. Only the owner account can read these rows.</p>' +
+      '<div class="inbox" id="inboxList"><p class="lede">Loading…</p></div></div>';
+  }
+
+  function loadInbox() {
+    var box = $("inboxList");
+    if (!box) return;
+    api("/rest/v1/contact_messages?select=id,name,email,message,created_at&order=created_at.desc&limit=100")
+      .then(function (rows) {
+        inboxCache = rows || [];
+        if (!rows || !rows.length) {
+          box.innerHTML = '<p class="lede">No messages yet. Submissions from the contact form land here.</p>';
+          return;
+        }
+        box.innerHTML = rows.map(function (m) {
+          var when = m.created_at ? new Date(m.created_at).toLocaleString() : "";
+          return '<article class="msg">' +
+            '<header><b>' + esc(m.name) + '</b><a href="mailto:' + esc(m.email) + '">' + esc(m.email) + '</a><span>' + esc(when) + '</span></header>' +
+            '<p>' + esc(m.message).replace(/\n/g, "<br>") + '</p>' +
+            '<div class="msg__tools"><a class="mini" href="mailto:' + esc(m.email) + '?subject=' + encodeURIComponent("Re: your message to Juwain Haque") + '">Reply by email</a></div>' +
+          '</article>';
+        }).join("");
+      })
+      .catch(function (err) {
+        box.innerHTML = '<p class="lede" style="color:var(--danger)">Could not load messages — ' + esc(err && err.message || "unknown error") + '</p>';
+      });
+  }
 
   function renderThemePicker() {
     var cur = getPath("rj.theme") || "original";
     var html = '<div class="group"><div class="ghead"><h3>Site theme</h3></div>' +
-      '<p class="lede" style="margin:0 0 14px">Two strips per theme: dark mode on top, light mode below. Includes the original Soft Indigo look and the classic all-black site palette.</p>' +
+      '<p class="lede" style="margin:0 0 14px">Two strips per theme: the night palette on top, the day palette below. Visitors can override this in the site header; this picks the default.</p>' +
       '<div class="theme-grid">';
     THEMES.forEach(function (t) {
       html +=
@@ -1584,7 +1693,7 @@
   function renderEditor() {
     var tab = currentTab();
     var html = "<h1>" + esc(tab.label) + '</h1><p class="lede">' + esc(tab.lede || "") + "</p>";
-    var simple = tab.fields.filter(function (f) { return f.type !== "list" && f.type !== "tuplelist" && f.type !== "lineslist" && f.type !== "sections" && f.type !== "uploader" && f.type !== "videoUploader" && f.type !== "themes"; });
+    var simple = tab.fields.filter(function (f) { return f.type !== "list" && f.type !== "tuplelist" && f.type !== "lineslist" && f.type !== "sections" && f.type !== "uploader" && f.type !== "videoUploader" && f.type !== "themes" && f.type !== "inbox"; });
     var lists = tab.fields.filter(function (f) { return f.type === "list" || f.type === "tuplelist" || f.type === "lineslist" || f.type === "sections"; });
 
     if (simple.length) {
@@ -1614,6 +1723,7 @@
     tab.fields.forEach(function (f) {
       if (f.type === "videoUploader") html += renderVideoUploader(f);
       else if (f.type === "themes") html += renderThemePicker(f);
+      else if (f.type === "inbox") html += renderInbox(f);
     });
 
     $("editor").innerHTML = html;
@@ -1658,7 +1768,8 @@
       var w = frame.contentWindow;
       if (!w) return;
       w.localStorage.setItem(CONFIG_KEY, JSON.stringify(state.config));
-      w.location.reload();
+      w.localStorage.setItem("site-config-preview", JSON.stringify({ config: state.config, ts: Date.now() }));
+      w.location.href = "index.html?preview=1";
       $("previewNote").textContent = "refreshed " + new Date().toLocaleTimeString();
     } catch (e) {
       $("previewNote").textContent = "preview unavailable";
@@ -1668,7 +1779,7 @@
   function loadPreview() {
     var frame = $("preview");
     if (frame.getAttribute("src") === "about:blank") {
-      frame.setAttribute("src", "index.html");
+      frame.setAttribute("src", "index.html?preview=1");
       setTimeout(function () { if (state.dirty) pushPreview(); }, 900);
     }
   }
@@ -1743,6 +1854,28 @@
     if (!Array.isArray(cfg.socials)) cfg.socials = [];
     if (!Array.isArray(cfg.services)) cfg.services = [];
     if (!Array.isArray(cfg.projects)) cfg.projects = [];
+    cfg.projects = cfg.projects.map(function (p) {
+      if (!p || typeof p !== "object") p = { title: String(p || "") };
+      ["problem", "idea", "process", "result", "lessons", "description", "client", "year"].forEach(function (k) {
+        if (p[k] == null) p[k] = "";
+      });
+      ["gallery", "services", "tools"].forEach(function (k) {
+        if (!Array.isArray(p[k])) p[k] = p[k] ? [p[k]] : [];
+      });
+      if (typeof p.featured !== "boolean") p.featured = p.featured === "true" || !!p.featured;
+      if (typeof p.hidden !== "boolean") p.hidden = p.hidden === "true" || !!p.hidden;
+      if (typeof p.highlight !== "boolean") p.highlight = p.highlight === "true" || !!p.highlight;
+      if (!p.slug) p.slug = "project-" + String(p.number || "").replace(/^0/, "") || "untitled";
+      return p;
+    });
+    if (!Array.isArray(cfg.categories)) cfg.categories = [];
+    cfg.categories = cfg.categories.map(function (c, i) {
+      if (typeof c === "string") return { id: c, label: c };
+      if (!c || typeof c !== "object") return { id: "category-" + i, label: "Category" };
+      if (!c.id) c.id = c.label || "category-" + i;
+      if (!c.label) c.label = c.id;
+      return c;
+    });
     return cfg;
   }
 
@@ -1949,6 +2082,7 @@
     var act = btn.getAttribute("data-act");
     var path = btn.getAttribute("data-path");
 
+    if (act === "inbox-reload") { loadInbox(); return; }
     if (act === "theme") {
       setPath("rj.theme", btn.getAttribute("data-theme") || "original");
       markDirty("theme");
