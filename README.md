@@ -104,12 +104,15 @@ Eggs are additive: no navigation depends on discovering them.
 
 ## Deployment
 
-GitHub Pages serves the `main` branch root (`.nojekyll` is present, so no Jekyll pass).
+GitHub Pages is configured to publish **`arena/835a1924-portfolio`** at `/` (`.nojekyll` is
+present, so there is no Jekyll pass). `main` holds an unrelated Next.js source tree with no
+shared history, so it is neither the deployment source nor mergeable without an
+`--allow-unrelated-histories` merge.
 
-1. Merge to `main`.
-2. Pages rebuilds automatically; check `gh api repos/juwainhq/portfolio/pages/builds/latest`.
-3. Hard-refresh once: `site.css` and the scripts are versioned by content in practice, but the
-   HTML is served with a short cache.
+1. Open a PR from the working branch into `arena/835a1924-portfolio` and merge it.
+2. Pages rebuilds automatically — confirm with
+   `gh api repos/juwainhq/portfolio/pages/builds/latest` (it reports the commit it built).
+3. The HTML is cached briefly; hard-refresh once after a deploy.
 
 **Manual configuration that lives outside this repo**
 
