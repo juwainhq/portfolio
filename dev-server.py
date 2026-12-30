@@ -8,6 +8,7 @@ in local preview and on GitHub Pages.
 import http.server
 import os
 import sys
+from urllib.parse import unquote
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 BASE = "/portfolio"
@@ -32,8 +33,19 @@ class Handler(http.server.SimpleHTTPRequestHandler):
                 return os.path.join(candidate, "index.html")
         return super().translate_path(path)
 
+    def send_head(self):
+        # Never serve dot-files or dot-directories (.git, .env, .freebuff, ...).
+        # The server binds to 0.0.0.0 for the live preview, so exposing the
+        # repository metadata here would leak it to anyone who can reach it.
+        raw_path = unquote(self.path.split("?", 1)[0].split("#", 1)[0])
+        if any(part.startswith(".") for part in raw_path.split("/") if part):
+            self.send_error(404, "Not Found")
+            return None
+        return super().send_head()
+
     def end_headers(self):
         self.send_header("Cache-Control", "no-store")
+        self.send_header("X-Content-Type-Options", "nosniff")
         super().end_headers()
 
     def log_message(self, fmt, *args):
