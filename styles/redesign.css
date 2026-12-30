@@ -1202,7 +1202,8 @@ html.light [data-project-page] {
   letter-spacing: 0.2em;
   font-variant-numeric: tabular-nums;
   color: hsl(var(--foreground));
-  padding-top: 0.55rem;
+  /* same line-height as the title, so the year sits on the title's centre line */
+  line-height: calc(clamp(1.35rem, 2.6vw, 2rem) * 1.15);
 }
 .rj-timeline__title {
   display: flex;
@@ -1214,6 +1215,7 @@ html.light [data-project-page] {
   letter-spacing: -0.01em;
   line-height: 1.15;
   color: hsl(var(--foreground));
+  text-wrap: balance;
 }
 .rj-timeline__dot {
   flex: none;
@@ -1225,6 +1227,7 @@ html.light [data-project-page] {
 .rj-timeline__body p {
   margin: 0;
   max-width: 56ch;
+  text-wrap: pretty;
   font-size: 0.95rem;
   line-height: 1.7;
   color: hsl(var(--foreground) / 0.72);
@@ -1707,6 +1710,10 @@ html.light [data-project-page] {
 
 /* ===================== SECTION RHYTHM & TYPE CONSISTENCY =================== */
 /* One display-heading scale for every major section (matches .rj-h2). */
+#about h2 {
+  text-wrap: balance;
+}
+
 #about h2,
 #rj-extras h2,
 #instagram h2,
